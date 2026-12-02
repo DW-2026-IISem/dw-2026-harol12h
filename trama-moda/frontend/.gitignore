@@ -42,3 +42,13 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+JWT_SECRET=trama-moda-lab-secret-change-me-0123456789abcdef
+JWT_ACCESS_TTL=3600
+JWT_REFRESH_TTL_DAYS=7
+
+
+ADMIN_USERNAME=harol
+ADMIN_EMAIL=harol@gmail.com
+ADMIN_PASSWORD=harol1234567+
+AUTH_ENABLED=true
