@@ -2,6 +2,11 @@ import { Request, Response } from "express";
 import { Category } from "../category/category.model";
 import { Product } from "./product.model";
 import { Supplier } from "../supplier/supplier.model";
+import { Variant } from "../variants/variant.model";
+import { Inventory } from "../inventory/inventory.model";
+import { Collection } from "../catalog/collection.model";
+import { ProductImage } from "./product-image.model";
+import { ProductCollection } from "../catalog/product-collection.model";
 
 type ProductRequestBody = Record<string, unknown>;
 
@@ -67,7 +72,31 @@ export class ProductController {
 
   public async getAll(req: Request, res: Response) {
     try {
-      const products = await Product.findAll({ where: { status: "active" } });
+      const products = await Product.findAll({
+        where: { status: "active" },
+        include: [
+          {
+            model: Category,
+            as: "category",
+            attributes: ["id", "name", "is_active"],
+            where: { is_active: true },
+            required: false,
+          },
+          {
+            model: Collection,
+            as: "collections",
+            attributes: ["id", "nombre", "is_active"],
+            through: { attributes: [] },
+            required: false,
+          },
+          {
+            model: ProductImage,
+            as: "images",
+            attributes: ["id", "secure_url", "alt_text", "sort_order", "is_primary"],
+            required: false,
+          },
+        ],
+      });
       res.status(200).json({ products });
     } catch (error) {
       res.status(500).json({ error: "Error fetching products", detail: String(error) });
@@ -79,6 +108,43 @@ export class ProductController {
       const id = paramId(req);
       const product = await Product.findOne({
         where: { id, status: "active" },
+        include: [
+          {
+            model: Category,
+            as: "category",
+            attributes: ["id", "name", "is_active"],
+            required: false,
+          },
+          {
+            model: Collection,
+            as: "collections",
+            attributes: ["id", "nombre", "is_active"],
+            through: { attributes: [] },
+            required: false,
+          },
+          {
+            model: ProductImage,
+            as: "images",
+            attributes: ["id", "secure_url", "alt_text", "sort_order", "is_primary"],
+            required: false,
+          },
+          {
+            model: Variant,
+            as: "variants",
+            attributes: ["id", "nombre", "descripcion", "talla", "color", "sku", "is_active"],
+            where: { is_active: true },
+            required: false,
+            include: [
+              {
+                model: Inventory,
+                as: "inventories",
+                attributes: ["stock", "is_active", "branchId"],
+                where: { is_active: true },
+                required: false,
+              },
+            ],
+          },
+        ],
       });
       if (!product) {
         res.status(404).json({ error: "Product not found" });
@@ -139,6 +205,27 @@ export class ProductController {
         return;
       }
 
+      const commercialGender =
+        body.commercial_gender === undefined
+          ? null
+          : body.commercial_gender;
+      if (
+        commercialGender !== null &&
+        commercialGender !== "hombre" &&
+        commercialGender !== "mujer" &&
+        commercialGender !== "unisex"
+      ) {
+        res.status(400).json({ error: "commercial_gender no es válido." });
+        return;
+      }
+
+      const isFeatured =
+        body.is_featured === undefined ? false : body.is_featured;
+      if (typeof isFeatured !== "boolean") {
+        res.status(400).json({ error: "is_featured debe ser booleano." });
+        return;
+      }
+
       const product = await Product.create({
         nombre: body.nombre.trim(),
         descripcion,
@@ -146,8 +233,25 @@ export class ProductController {
         stock,
         category_id: category.value,
         supplier_id: supplier.value,
-        status: "active"
+        status: "active",
+        commercial_gender: commercialGender,
+        is_featured: isFeatured,
       });
+
+      if (Array.isArray(body.collection_ids)) {
+        const collectionIds = body.collection_ids
+          .map((value) => parseNumber(value))
+          .filter((value): value is number => value !== null);
+        const collections = await Collection.findAll({
+          where: { id: collectionIds, is_active: true },
+        });
+        await ProductCollection.bulkCreate(
+          collections.map((collection) =>
+            ({ product_id: product.id, collection_id: collection.id }),
+          ),
+          { ignoreDuplicates: true },
+        );
+      }
       res.status(201).json({ product });
     } catch (error) {
       res.status(500).json({ error: "Error creating product", detail: String(error) });
@@ -229,7 +333,44 @@ export class ProductController {
         updates.supplier_id = supplier.value;
       }
 
+      if (hasOwn(body, "commercial_gender")) {
+        if (
+          body.commercial_gender !== null &&
+          body.commercial_gender !== "hombre" &&
+          body.commercial_gender !== "mujer" &&
+          body.commercial_gender !== "unisex"
+        ) {
+          res.status(400).json({ error: "commercial_gender no es válido." });
+          return;
+        }
+        updates.commercial_gender = body.commercial_gender;
+      }
+
+      if (hasOwn(body, "is_featured")) {
+        if (typeof body.is_featured !== "boolean") {
+          res.status(400).json({ error: "is_featured debe ser booleano." });
+          return;
+        }
+        updates.is_featured = body.is_featured;
+      }
+
       await product.update(updates);
+
+      if (Array.isArray(body.collection_ids)) {
+        await ProductCollection.destroy({ where: { product_id: id } });
+        const collectionIds = body.collection_ids
+          .map((value) => parseNumber(value))
+          .filter((value): value is number => value !== null);
+        const collections = await Collection.findAll({
+          where: { id: collectionIds, is_active: true },
+        });
+        await ProductCollection.bulkCreate(
+          collections.map((collection) =>
+            ({ product_id: id, collection_id: collection.id }),
+          ),
+          { ignoreDuplicates: true },
+        );
+      }
       res.status(200).json({ message: "Product updated successfully", product });
     } catch (error) {
       res.status(500).json({ error: "Error updating product", detail: String(error) });

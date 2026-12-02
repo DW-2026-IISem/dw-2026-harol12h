@@ -12,6 +12,7 @@
     "db:migrate:product-description": "ts-node src/database/migrations/20261030-add-product-description.ts",
     "db:migrate:sale-detail-inventory": "ts-node src/database/migrations/20261030-add-sale-detail-inventory.ts",
     "db:migrate:sale-detail-status": "ts-node src/database/migrations/20261031-add-sale-detail-status.ts",
+    "db:migrate:commercial-catalog": "ts-node src/database/migrations/20261202-add-commercial-catalog.ts",
     "seed": "ts-node src/database/seed.ts"
   },
   "keywords": [],

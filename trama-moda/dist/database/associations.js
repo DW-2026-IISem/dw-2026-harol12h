@@ -8,7 +8,46 @@ const product_model_1 = require("../features/business/product/product.model");
 const sale_detail_model_1 = require("../features/business/sale-detail/sale-detail.model");
 const supplier_model_1 = require("../features/business/supplier/supplier.model");
 const variant_model_1 = require("../features/business/variants/variant.model");
+const collection_model_1 = require("../features/business/catalog/collection.model");
+const product_collection_model_1 = require("../features/business/catalog/product-collection.model");
+const product_image_model_1 = require("../features/business/product/product-image.model");
 const setupAssociations = () => {
+    if (!product_model_1.Product.associations.collections) {
+        product_model_1.Product.belongsToMany(collection_model_1.Collection, {
+            through: product_collection_model_1.ProductCollection,
+            foreignKey: "product_id",
+            otherKey: "collection_id",
+            as: "collections",
+            onUpdate: "CASCADE",
+            onDelete: "CASCADE",
+        });
+    }
+    if (!collection_model_1.Collection.associations.products) {
+        collection_model_1.Collection.belongsToMany(product_model_1.Product, {
+            through: product_collection_model_1.ProductCollection,
+            foreignKey: "collection_id",
+            otherKey: "product_id",
+            as: "products",
+            onUpdate: "CASCADE",
+            onDelete: "CASCADE",
+        });
+    }
+    if (!product_model_1.Product.associations.images) {
+        product_model_1.Product.hasMany(product_image_model_1.ProductImage, {
+            foreignKey: "product_id",
+            as: "images",
+            onUpdate: "CASCADE",
+            onDelete: "CASCADE",
+        });
+    }
+    if (!product_image_model_1.ProductImage.associations.product) {
+        product_image_model_1.ProductImage.belongsTo(product_model_1.Product, {
+            foreignKey: "product_id",
+            as: "product",
+            onUpdate: "CASCADE",
+            onDelete: "CASCADE",
+        });
+    }
     if (!category_model_1.Category.associations.products) {
         category_model_1.Category.hasMany(product_model_1.Product, {
             foreignKey: "category_id",

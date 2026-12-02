@@ -9,6 +9,8 @@ export interface ProductI {
   stock: number;
   category_id?: number | null;
   supplier_id?: number | null;
+  commercial_gender?: "hombre" | "mujer" | "unisex" | null;
+  is_featured?: boolean;
   status?: "active" | "inactive";
   createdAt?: Date;
   updatedAt?: Date;
@@ -22,6 +24,8 @@ export class Product extends Model {
   public stock!: number;
   public category_id!: number | null;
   public supplier_id!: number | null;
+  public commercial_gender!: "hombre" | "mujer" | "unisex" | null;
+  public is_featured!: boolean;
   public status!: "active" | "inactive";
   public readonly createdAt!: Date;
   public readonly updatedAt!: Date;
@@ -63,6 +67,16 @@ Product.init(
     status: {
       type: DataTypes.ENUM("active", "inactive"),
       defaultValue: "active"
+    },
+    commercial_gender: {
+      type: DataTypes.ENUM("hombre", "mujer", "unisex"),
+      allowNull: true,
+      defaultValue: null
+    },
+    is_featured: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false
     }
   },
   {

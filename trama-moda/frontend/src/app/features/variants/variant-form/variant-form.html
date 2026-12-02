@@ -42,6 +42,21 @@
     ></textarea>
   </div>
 
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div>
+      <label for="variant-size" class="mb-1 block font-medium">Talla</label>
+      <input id="variant-size" type="text" formControlName="talla" class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Ej. M" />
+    </div>
+    <div>
+      <label for="variant-color" class="mb-1 block font-medium">Color</label>
+      <input id="variant-color" type="text" formControlName="color" class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Ej. Azul" />
+    </div>
+    <div>
+      <label for="variant-sku" class="mb-1 block font-medium">SKU</label>
+      <input id="variant-sku" type="text" formControlName="sku" class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Ej. CAM-M-AZ" />
+    </div>
+  </div>
+
   <div>
     <label for="variant-product" class="mb-1 block font-medium">
       Producto

@@ -43,6 +43,9 @@ export class VariantForm implements OnChanges {
     nombre: ['', [Validators.required, Validators.pattern(/\S/)]],
     descripcion: [''],
     product_id: [null as number | null],
+    talla: [''],
+    color: [''],
+    sku: [''],
   });
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -51,6 +54,9 @@ export class VariantForm implements OnChanges {
         nombre: this.variant?.nombre ?? '',
         descripcion: this.variant?.descripcion ?? '',
         product_id: this.variant?.product_id ?? null,
+        talla: this.variant?.talla ?? '',
+        color: this.variant?.color ?? '',
+        sku: this.variant?.sku ?? '',
       });
     }
   }
@@ -78,6 +84,9 @@ export class VariantForm implements OnChanges {
       nombre,
       descripcion: descripcion || undefined,
       product_id: value.product_id ?? null,
+      talla: value.talla?.trim() || null,
+      color: value.color?.trim() || null,
+      sku: value.sku?.trim() || null,
     };
 
     this.save.emit(payload);

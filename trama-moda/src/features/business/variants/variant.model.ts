@@ -6,6 +6,9 @@ export interface VariantI {
   nombre: string;
   descripcion?: string;
   product_id?: number | null;
+  talla?: string | null;
+  color?: string | null;
+  sku?: string | null;
   is_active: boolean;
   createdAt?: Date;
   updatedAt?: Date;
@@ -16,6 +19,9 @@ export class Variant extends Model implements VariantI {
   public nombre!: string;
   public descripcion!: string;
   public product_id!: number | null;
+  public talla!: string | null;
+  public color!: string | null;
+  public sku!: string | null;
   public is_active!: boolean;
   public readonly createdAt!: Date;
   public readonly updatedAt!: Date;
@@ -37,6 +43,18 @@ Variant.init(
       references: { model: "products", key: "id" },
       onUpdate: "CASCADE",
       onDelete: "SET NULL"
+    },
+    talla: {
+      type: DataTypes.STRING(20),
+      allowNull: true
+    },
+    color: {
+      type: DataTypes.STRING(50),
+      allowNull: true
+    },
+    sku: {
+      type: DataTypes.STRING(100),
+      allowNull: true
     },
     is_active: {
       type: DataTypes.BOOLEAN,

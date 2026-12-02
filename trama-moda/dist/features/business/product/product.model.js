@@ -41,6 +41,16 @@ Product.init({
     status: {
         type: sequelize_1.DataTypes.ENUM("active", "inactive"),
         defaultValue: "active"
+    },
+    commercial_gender: {
+        type: sequelize_1.DataTypes.ENUM("hombre", "mujer", "unisex"),
+        allowNull: true,
+        defaultValue: null
+    },
+    is_featured: {
+        type: sequelize_1.DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false
     }
 }, {
     sequelize: db_1.sequelize,

@@ -4,6 +4,11 @@ exports.ProductController = void 0;
 const category_model_1 = require("../category/category.model");
 const product_model_1 = require("./product.model");
 const supplier_model_1 = require("../supplier/supplier.model");
+const variant_model_1 = require("../variants/variant.model");
+const inventory_model_1 = require("../inventory/inventory.model");
+const collection_model_1 = require("../catalog/collection.model");
+const product_image_model_1 = require("./product-image.model");
+const product_collection_model_1 = require("../catalog/product-collection.model");
 function isRequestBody(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -50,7 +55,31 @@ class ProductController {
     }
     async getAll(req, res) {
         try {
-            const products = await product_model_1.Product.findAll({ where: { status: "active" } });
+            const products = await product_model_1.Product.findAll({
+                where: { status: "active" },
+                include: [
+                    {
+                        model: category_model_1.Category,
+                        as: "category",
+                        attributes: ["id", "name", "is_active"],
+                        where: { is_active: true },
+                        required: false,
+                    },
+                    {
+                        model: collection_model_1.Collection,
+                        as: "collections",
+                        attributes: ["id", "nombre", "is_active"],
+                        through: { attributes: [] },
+                        required: false,
+                    },
+                    {
+                        model: product_image_model_1.ProductImage,
+                        as: "images",
+                        attributes: ["id", "secure_url", "alt_text", "sort_order", "is_primary"],
+                        required: false,
+                    },
+                ],
+            });
             res.status(200).json({ products });
         }
         catch (error) {
@@ -62,6 +91,43 @@ class ProductController {
             const id = paramId(req);
             const product = await product_model_1.Product.findOne({
                 where: { id, status: "active" },
+                include: [
+                    {
+                        model: category_model_1.Category,
+                        as: "category",
+                        attributes: ["id", "name", "is_active"],
+                        required: false,
+                    },
+                    {
+                        model: collection_model_1.Collection,
+                        as: "collections",
+                        attributes: ["id", "nombre", "is_active"],
+                        through: { attributes: [] },
+                        required: false,
+                    },
+                    {
+                        model: product_image_model_1.ProductImage,
+                        as: "images",
+                        attributes: ["id", "secure_url", "alt_text", "sort_order", "is_primary"],
+                        required: false,
+                    },
+                    {
+                        model: variant_model_1.Variant,
+                        as: "variants",
+                        attributes: ["id", "nombre", "descripcion", "talla", "color", "sku", "is_active"],
+                        where: { is_active: true },
+                        required: false,
+                        include: [
+                            {
+                                model: inventory_model_1.Inventory,
+                                as: "inventories",
+                                attributes: ["stock", "is_active", "branchId"],
+                                where: { is_active: true },
+                                required: false,
+                            },
+                        ],
+                    },
+                ],
             });
             if (!product) {
                 res.status(404).json({ error: "Product not found" });
@@ -109,6 +175,21 @@ class ProductController {
                 res.status(400).json({ error: supplier.message });
                 return;
             }
+            const commercialGender = body.commercial_gender === undefined
+                ? null
+                : body.commercial_gender;
+            if (commercialGender !== null &&
+                commercialGender !== "hombre" &&
+                commercialGender !== "mujer" &&
+                commercialGender !== "unisex") {
+                res.status(400).json({ error: "commercial_gender no es válido." });
+                return;
+            }
+            const isFeatured = body.is_featured === undefined ? false : body.is_featured;
+            if (typeof isFeatured !== "boolean") {
+                res.status(400).json({ error: "is_featured debe ser booleano." });
+                return;
+            }
             const product = await product_model_1.Product.create({
                 nombre: body.nombre.trim(),
                 descripcion,
@@ -116,8 +197,19 @@ class ProductController {
                 stock,
                 category_id: category.value,
                 supplier_id: supplier.value,
-                status: "active"
+                status: "active",
+                commercial_gender: commercialGender,
+                is_featured: isFeatured,
             });
+            if (Array.isArray(body.collection_ids)) {
+                const collectionIds = body.collection_ids
+                    .map((value) => parseNumber(value))
+                    .filter((value) => value !== null);
+                const collections = await collection_model_1.Collection.findAll({
+                    where: { id: collectionIds, is_active: true },
+                });
+                await product_collection_model_1.ProductCollection.bulkCreate(collections.map((collection) => ({ product_id: product.id, collection_id: collection.id })), { ignoreDuplicates: true });
+            }
             res.status(201).json({ product });
         }
         catch (error) {
@@ -184,7 +276,34 @@ class ProductController {
                 }
                 updates.supplier_id = supplier.value;
             }
+            if (hasOwn(body, "commercial_gender")) {
+                if (body.commercial_gender !== null &&
+                    body.commercial_gender !== "hombre" &&
+                    body.commercial_gender !== "mujer" &&
+                    body.commercial_gender !== "unisex") {
+                    res.status(400).json({ error: "commercial_gender no es válido." });
+                    return;
+                }
+                updates.commercial_gender = body.commercial_gender;
+            }
+            if (hasOwn(body, "is_featured")) {
+                if (typeof body.is_featured !== "boolean") {
+                    res.status(400).json({ error: "is_featured debe ser booleano." });
+                    return;
+                }
+                updates.is_featured = body.is_featured;
+            }
             await product.update(updates);
+            if (Array.isArray(body.collection_ids)) {
+                await product_collection_model_1.ProductCollection.destroy({ where: { product_id: id } });
+                const collectionIds = body.collection_ids
+                    .map((value) => parseNumber(value))
+                    .filter((value) => value !== null);
+                const collections = await collection_model_1.Collection.findAll({
+                    where: { id: collectionIds, is_active: true },
+                });
+                await product_collection_model_1.ProductCollection.bulkCreate(collections.map((collection) => ({ product_id: id, collection_id: collection.id })), { ignoreDuplicates: true });
+            }
             res.status(200).json({ message: "Product updated successfully", product });
         }
         catch (error) {

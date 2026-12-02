@@ -9,6 +9,10 @@ export interface Product extends Timestamps {
   stock: number;
   category_id: number | null;
   supplier_id: number | null;
+  commercial_gender?: 'hombre' | 'mujer' | 'unisex' | null;
+  is_featured?: boolean;
+  collection_ids?: number[];
+  collections?: Array<{ id: number; nombre: string; is_active: boolean }>;
   status: Status;
 }
 
@@ -19,5 +23,8 @@ export interface ProductPayload {
   stock: number;
   category_id?: number | null;
   supplier_id?: number | null;
+  commercial_gender?: 'hombre' | 'mujer' | 'unisex' | null;
+  is_featured?: boolean;
+  collection_ids?: number[];
   status?: Status;
 }

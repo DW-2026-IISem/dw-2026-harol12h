@@ -22,6 +22,18 @@ Variant.init({
         onUpdate: "CASCADE",
         onDelete: "SET NULL"
     },
+    talla: {
+        type: sequelize_1.DataTypes.STRING(20),
+        allowNull: true
+    },
+    color: {
+        type: sequelize_1.DataTypes.STRING(50),
+        allowNull: true
+    },
+    sku: {
+        type: sequelize_1.DataTypes.STRING(100),
+        allowNull: true
+    },
     is_active: {
         type: sequelize_1.DataTypes.BOOLEAN,
         defaultValue: true

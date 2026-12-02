@@ -7,18 +7,64 @@
       <a routerLink="/catalogo" class="back-link">Volver al catálogo</a>
     </div>
   } @else if (product(); as item) {
-    <div class="detail-image" role="img" [attr.aria-label]="'Imagen próximamente para ' + item.nombre">
-      <i class="pi pi-image" aria-hidden="true"></i>
-      <span>Imagen próximamente</span>
-    </div>
+    @if (item.images?.length) {
+      <div class="detail-gallery">
+        @for (image of item.images; track image.id) {
+          <img [src]="image.secure_url" [alt]="image.alt_text || item.nombre" />
+        }
+      </div>
+    } @else {
+      <div class="detail-image" role="img" [attr.aria-label]="'Imagen próximamente para ' + item.nombre">
+        <i class="pi pi-image" aria-hidden="true"></i>
+        <span>Imagen próximamente</span>
+      </div>
+    }
     <div class="detail-copy">
       <p class="eyebrow">TramaModa</p>
       <h1>{{ item.nombre }}</h1>
       <p class="detail-price">{{ price(item.precio) | currency:'COP':'symbol-narrow':'1.0-0' }}</p>
+      @if (item.category) {
+        <p class="category-line">Categoría: {{ item.category.name }}</p>
+      }
+      @if (item.commercial_gender) {
+        <p class="category-line">Género comercial: {{ item.commercial_gender === 'hombre' ? 'Hombre' : item.commercial_gender === 'mujer' ? 'Mujer' : 'Unisex' }}</p>
+      }
+      @if (item.collections?.length) {
+        <p class="category-line">
+          Colecciones:
+          @for (collection of item.collections; track collection.id; let last = $last) {
+            {{ collection.nombre }}@if (!last) {, }
+          }
+        </p>
+      }
       @if (item.descripcion) {
         <p class="description">{{ item.descripcion }}</p>
       } @else {
         <p class="description">Producto disponible en el catálogo de TramaModa.</p>
+      }
+      @if (item.variants?.length) {
+        <div class="variant-list">
+          <h2>Variantes disponibles</h2>
+          @for (variant of item.variants; track variant.id) {
+            <p>
+              {{ variant.nombre }}
+              @if (variant.talla) { — Talla {{ variant.talla }} }
+              @if (variant.color) { — Color {{ variant.color }} }
+              @if (stockForVariant(variant) !== null) {
+                — {{ (stockForVariant(variant) ?? 0) > 0 ? 'Disponible' : 'Agotada' }}
+              } @else {
+                — Disponibilidad no configurada
+              }
+            </p>
+          }
+        </div>
+      } @else {
+        <p class="availability">Disponibilidad no configurada: este producto no tiene variantes registradas.</p>
+      }
+      @if (availability() === 'available') {
+        <p class="availability">Hay existencias registradas en inventario.</p>
+      } @else if (availability() === 'out-of-stock') {
+        <p class="availability">Las variantes registradas no tienen existencias disponibles.</p>
       }
       <p class="availability">La compra en línea todavía no está disponible.</p>
       <a routerLink="/catalogo" class="back-link">Volver al catálogo</a>

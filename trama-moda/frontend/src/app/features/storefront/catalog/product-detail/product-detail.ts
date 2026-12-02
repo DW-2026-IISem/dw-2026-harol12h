@@ -18,7 +18,21 @@ export class ProductDetail {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(StorefrontApi);
 
-  readonly product = signal<Product | null>(null);
+  readonly product = signal<(Product & {
+    category?: { id: number; name: string } | null;
+    collections?: Array<{ id: number; nombre: string }>;
+    images?: Array<{ id: number; secure_url: string; alt_text: string | null; sort_order: number; is_primary: boolean }>;
+    variants?: Array<{
+      id: number;
+      nombre: string;
+      descripcion: string | null;
+      talla: string | null;
+      color: string | null;
+      sku: string | null;
+      is_active: boolean;
+      inventories?: Array<{ stock: number; is_active: boolean }>;
+    }>;
+  }) | null>(null);
   readonly loading = signal(true);
   readonly errorMessage = signal('');
 
@@ -47,5 +61,29 @@ export class ProductDetail {
 
   price(value: Product['precio']): number {
     return toNumber(value);
+  }
+
+  availability(): 'unknown' | 'available' | 'out-of-stock' {
+    const variants = this.product()?.variants ?? [];
+    if (variants.length === 0) {
+      return 'unknown';
+    }
+    const stocks = variants.flatMap((variant) => variant.inventories ?? []);
+    if (stocks.length === 0) {
+      return 'unknown';
+    }
+    return stocks.reduce((total, inventory) => total + (Number(inventory.stock) || 0), 0) > 0
+      ? 'available'
+      : 'out-of-stock';
+  }
+
+  stockForVariant(variant: {
+    inventories?: Array<{ stock: number; is_active: boolean }>;
+  }): number | null {
+    const inventories = variant.inventories ?? [];
+    if (inventories.length === 0) {
+      return null;
+    }
+    return inventories.reduce((total, inventory) => total + (Number(inventory.stock) || 0), 0);
   }
 }

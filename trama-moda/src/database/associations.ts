@@ -5,8 +5,47 @@ import { Product } from "../features/business/product/product.model";
 import { SaleDetail } from "../features/business/sale-detail/sale-detail.model";
 import { Supplier } from "../features/business/supplier/supplier.model";
 import { Variant } from "../features/business/variants/variant.model";
+import { Collection } from "../features/business/catalog/collection.model";
+import { ProductCollection } from "../features/business/catalog/product-collection.model";
+import { ProductImage } from "../features/business/product/product-image.model";
 
 export const setupAssociations = (): void => {
+  if (!Product.associations.collections) {
+    Product.belongsToMany(Collection, {
+      through: ProductCollection,
+      foreignKey: "product_id",
+      otherKey: "collection_id",
+      as: "collections",
+      onUpdate: "CASCADE",
+      onDelete: "CASCADE",
+    });
+  }
+  if (!Collection.associations.products) {
+    Collection.belongsToMany(Product, {
+      through: ProductCollection,
+      foreignKey: "collection_id",
+      otherKey: "product_id",
+      as: "products",
+      onUpdate: "CASCADE",
+      onDelete: "CASCADE",
+    });
+  }
+  if (!Product.associations.images) {
+    Product.hasMany(ProductImage, {
+      foreignKey: "product_id",
+      as: "images",
+      onUpdate: "CASCADE",
+      onDelete: "CASCADE",
+    });
+  }
+  if (!ProductImage.associations.product) {
+    ProductImage.belongsTo(Product, {
+      foreignKey: "product_id",
+      as: "product",
+      onUpdate: "CASCADE",
+      onDelete: "CASCADE",
+    });
+  }
   if (!Category.associations.products) {
     Category.hasMany(Product, {
       foreignKey: "category_id",

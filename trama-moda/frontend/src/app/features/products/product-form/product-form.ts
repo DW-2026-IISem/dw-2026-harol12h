@@ -23,6 +23,8 @@ import { Supplier } from '../../../core/models/supplier.model';
 
 import { CategoryApi } from '../../categories/category-api';
 import { SupplierApi } from '../../suppliers/supplier-api';
+import { CollectionApi } from '../../collections/collection-api';
+import { Collection } from '../../../core/models/collection.model';
 
 import { toApiMessage } from '../../../core/utils/api-error';
 import { HasPermission } from '../../../shared/directives/has-permission';
@@ -38,6 +40,7 @@ export class ProductForm implements OnChanges {
   private readonly fb = inject(FormBuilder);
   private readonly categoryApi = inject(CategoryApi);
   private readonly supplierApi = inject(SupplierApi);
+  private readonly collectionApi = inject(CollectionApi);
 
   @Input() product: Product | null = null;
   @Input() saving = false;
@@ -47,6 +50,8 @@ export class ProductForm implements OnChanges {
 
   readonly categories = signal<Category[]>([]);
   readonly suppliers = signal<Supplier[]>([]);
+  readonly collections = signal<Collection[]>([]);
+  readonly selectedCollectionIds = signal<number[]>([]);
   readonly loadingRelations = signal(false);
   readonly relationError = signal('');
 
@@ -64,6 +69,8 @@ export class ProductForm implements OnChanges {
     ],
     category_id: [null as number | null],
     supplier_id: [null as number | null],
+    commercial_gender: [null as 'hombre' | 'mujer' | 'unisex' | null],
+    is_featured: [false],
   });
 
   constructor() {
@@ -79,7 +86,12 @@ export class ProductForm implements OnChanges {
         stock: this.product?.stock ?? 0,
         category_id: this.product?.category_id ?? null,
         supplier_id: this.product?.supplier_id ?? null,
+        commercial_gender: this.product?.commercial_gender ?? null,
+        is_featured: this.product?.is_featured ?? false,
       });
+      this.selectedCollectionIds.set(
+        this.product?.collections?.map((collection) => collection.id) ?? [],
+      );
     }
   }
 
@@ -92,7 +104,7 @@ export class ProductForm implements OnChanges {
     const finishLoading = (): void => {
       completed++;
 
-      if (completed === 2) {
+      if (completed === 3) {
         this.loadingRelations.set(false);
       }
     };
@@ -115,6 +127,17 @@ export class ProductForm implements OnChanges {
         this.suppliers.set(
           suppliers.filter((supplier) => supplier.is_active),
         );
+        finishLoading();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.relationError.set(toApiMessage(error));
+        finishLoading();
+      },
+    });
+
+    this.collectionApi.list().subscribe({
+      next: (collections) => {
+        this.collections.set(collections.filter((collection) => collection.is_active));
         finishLoading();
       },
       error: (error: HttpErrorResponse) => {
@@ -147,8 +170,17 @@ export class ProductForm implements OnChanges {
       stock: Number(value.stock),
       category_id: value.category_id,
       supplier_id: value.supplier_id,
+      commercial_gender: value.commercial_gender,
+      is_featured: value.is_featured ?? false,
+      collection_ids: this.selectedCollectionIds(),
     };
 
     this.save.emit(payload);
+  }
+
+  toggleCollection(id: number): void {
+    this.selectedCollectionIds.update((ids) =>
+      ids.includes(id) ? ids.filter((current) => current !== id) : [...ids, id],
+    );
   }
 }

@@ -137,9 +137,37 @@
     </select>
   </div>
 
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div>
+      <label for="product-gender" class="mb-1 block font-medium">Género comercial</label>
+      <select id="product-gender" formControlName="commercial_gender" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+        <option [ngValue]="null">Sin clasificar</option>
+        <option [ngValue]="'hombre'">Hombre</option>
+        <option [ngValue]="'mujer'">Mujer</option>
+        <option [ngValue]="'unisex'">Unisex</option>
+      </select>
+    </div>
+    <label class="flex items-center gap-2 pt-6">
+      <input type="checkbox" formControlName="is_featured" />
+      Mostrar como destacado
+    </label>
+  </div>
+
+  <fieldset>
+    <legend class="mb-2 font-medium">Colecciones</legend>
+    <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      @for (collection of collections(); track collection.id) {
+        <label class="flex items-center gap-2 rounded-lg border border-slate-200 p-3">
+          <input type="checkbox" [checked]="selectedCollectionIds().includes(collection.id)" (change)="toggleCollection(collection.id)" />
+          {{ collection.nombre }}
+        </label>
+      }
+    </div>
+  </fieldset>
+
   @if (loadingRelations()) {
     <p class="text-sm text-slate-500">
-      Cargando categorías y proveedores...
+      Cargando categorías, proveedores y colecciones...
     </p>
   }
 

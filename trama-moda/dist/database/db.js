@@ -55,6 +55,8 @@ const syncDatabase = async () => {
         require("../features/business/inventory/inventory.model");
         require("../features/business/category/category.model");
         require("../features/business/supplier/supplier.model");
+        require("../features/business/catalog/product-collection.model");
+        require("../features/business/product/product-image.model");
         // Cargar Modelos de Auth / RBAC
         require("../features/auth/users/user.model");
         require("../features/auth/roles/role.model");

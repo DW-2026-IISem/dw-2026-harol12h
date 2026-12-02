@@ -4,6 +4,63 @@
   <p>Explora las piezas disponibles en TramaModa.</p>
 </section>
 
+<section class="catalog-tools" aria-label="Filtros del catálogo">
+  <label>
+    <span>Buscar</span>
+    <input
+      type="search"
+      [value]="search()"
+      (input)="setSearch($any($event.target).value)"
+      placeholder="Nombre o descripción"
+    />
+  </label>
+  <label>
+    <span>Categoría</span>
+    <select [value]="categoryId() ?? ''" (change)="setCategory($any($event.target).value)">
+      <option value="">Todas</option>
+      @for (category of categories(); track category.id) {
+        <option [value]="category.id">{{ category.name }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    <span>Colección</span>
+    <select [value]="collectionId() ?? ''" (change)="setCollection($any($event.target).value)">
+      <option value="">Todas</option>
+      @for (collection of collections(); track collection.id) {
+        <option [value]="collection.id">{{ collection.nombre }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    <span>Género</span>
+    <select [value]="gender() ?? ''" (change)="setGender($any($event.target).value)">
+      <option value="">Todos</option>
+      <option value="hombre">Hombre</option>
+      <option value="mujer">Mujer</option>
+      <option value="unisex">Unisex</option>
+    </select>
+  </label>
+  <label>
+    <span>Precio mínimo</span>
+    <input type="number" min="0" [value]="minPrice() ?? ''" (input)="setMinPrice($any($event.target).value)" />
+  </label>
+  <label>
+    <span>Precio máximo</span>
+    <input type="number" min="0" [value]="maxPrice() ?? ''" (input)="setMaxPrice($any($event.target).value)" />
+  </label>
+  <label>
+    <span>Ordenar</span>
+    <select [value]="sort()" (change)="setSort($any($event.target).value)">
+      <option value="recent">Más recientes</option>
+      <option value="price-asc">Precio ascendente</option>
+      <option value="price-desc">Precio descendente</option>
+      <option value="name">Nombre</option>
+    </select>
+  </label>
+  <button type="button" (click)="clearFilters()">Limpiar</button>
+</section>
+
 <section class="catalog-content" aria-live="polite">
   @if (loading()) {
     <p class="catalog-state" role="status">Cargando productos...</p>
