@@ -27,6 +27,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const sessionApi = inject(SessionApi);
   const router = inject(Router);
 
+  const isPublicStorefrontEndpoint =
+    /\/api\/(productos|categorias|colecciones)(?:\/|[?#]|$)/i.test(req.url);
+  if (isPublicStorefrontEndpoint) {
+    return next(req.clone({ headers: req.headers.delete('Authorization') }));
+  }
+
   const isOpenSessionEndpoint =
     /\/sesion\/(login|refresh|logout)(?:[?#]|$)/i.test(req.url);
   if (isOpenSessionEndpoint) {

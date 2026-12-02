@@ -7,6 +7,35 @@ import { permissionGuard } from './core/guards/permission-guard';
 
 export const routes: Routes = [
   {
+    path: '',
+    loadComponent: () =>
+      import('./layout/storefront-layout/storefront-layout').then(
+        (module) => module.StorefrontLayout,
+      ),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./features/storefront/home/home').then((module) => module.Home),
+      },
+      {
+        path: 'catalogo',
+        loadComponent: () =>
+          import('./features/storefront/catalog/catalog').then(
+            (module) => module.Catalog,
+          ),
+      },
+      {
+        path: 'catalogo/:id',
+        loadComponent: () =>
+          import('./features/storefront/catalog/product-detail/product-detail').then(
+            (module) => module.ProductDetail,
+          ),
+      },
+    ],
+  },
+  {
     path: 'login',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/login/login').then((module) => module.Login),
@@ -152,12 +181,7 @@ export const routes: Routes = [
       import('./features/construir/construir').then((module) => module.Construir),
   },
   {
-    path: '',
-    pathMatch: 'full',
-    redirectTo: 'login',
-  },
-  {
     path: '**',
-    redirectTo: 'login',
+    redirectTo: '',
   },
 ];

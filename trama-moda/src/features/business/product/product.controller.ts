@@ -77,7 +77,9 @@ export class ProductController {
   public async getOne(req: Request, res: Response) {
     try {
       const id = paramId(req);
-      const product = await Product.findByPk(id);
+      const product = await Product.findOne({
+        where: { id, status: "active" },
+      });
       if (!product) {
         res.status(404).json({ error: "Product not found" });
         return;

@@ -1,0 +1,97 @@
+<section class="hero" [style.--hero-image]="'url(' + heroImage + ')'">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p>TRAMAMODA / NUEVA COLECCIÓN</p>
+    <h1>Tu estilo.<br />Tu historia.</h1>
+    <a routerLink="/catalogo" class="hero-button">DESCUBRE LA COLECCIÓN</a>
+  </div>
+</section>
+
+<section class="brand-intro" aria-labelledby="brand-title">
+  <p class="eyebrow">TRAMAMODA</p>
+  <h2 id="brand-title">La moda es una forma de ser tú.</h2>
+  <p>Una selección pensada para acompañarte cada día. Siluetas actuales, prendas versátiles y detalles que marcan la diferencia.</p>
+</section>
+
+<section class="category-showcase" aria-labelledby="category-title">
+  <h2 id="category-title" class="sr-only">Explora por estilo</h2>
+  <a routerLink="/catalogo" class="category-card">
+    <img [src]="menImage" alt="Editorial de moda masculina contemporánea" />
+    <span class="category-label">
+      <span>Hombre</span>
+      <i class="pi pi-arrow-right" aria-hidden="true"></i>
+    </span>
+  </a>
+  <a routerLink="/catalogo" class="category-card">
+    <img [src]="womenImage" alt="Editorial de moda femenina contemporánea" />
+    <span class="category-label">
+      <span>Mujer</span>
+      <i class="pi pi-arrow-right" aria-hidden="true"></i>
+    </span>
+  </a>
+</section>
+
+<section class="featured" aria-labelledby="featured-title">
+  <div class="section-heading">
+    <p class="eyebrow">Nuestra selección</p>
+    <h2 id="featured-title">Nuestros destacados</h2>
+  </div>
+
+  @if (loading()) {
+    <p class="store-state" role="status">Cargando productos...</p>
+  } @else if (errorMessage()) {
+    <p class="store-state error" role="alert">{{ errorMessage() }}</p>
+  } @else if (products().length === 0) {
+    <p class="store-state">Aún no hay productos disponibles.</p>
+  } @else {
+    <div class="product-grid">
+      @for (product of products(); track product.id) {
+        <a [routerLink]="['/catalogo', product.id]" class="product-card">
+          <div class="product-placeholder" role="img" [attr.aria-label]="'Imagen próximamente para ' + product.nombre">
+            <i class="pi pi-image" aria-hidden="true"></i>
+            <span>Imagen próximamente</span>
+          </div>
+          <h3>{{ product.nombre }}</h3>
+          <p>{{ price(product.precio) | currency:'COP':'symbol-narrow':'1.0-0' }}</p>
+        </a>
+      }
+    </div>
+  }
+  <a routerLink="/catalogo" class="text-link">Ver catálogo <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+</section>
+
+<section class="new-arrivals" aria-labelledby="new-title">
+  <div class="new-image">
+    <img [src]="newImage" alt="Selección editorial de propuestas nuevas de moda" />
+  </div>
+  <div class="new-copy">
+    <p class="eyebrow">Lo nuevo</p>
+    <h2 id="new-title">Haz espacio para lo nuevo.</h2>
+    <p>Nuevas propuestas para renovar tu forma de vestir sin perder tu esencia.</p>
+    <a routerLink="/catalogo" class="outline-button">EXPLORAR AHORA</a>
+  </div>
+</section>
+
+<section class="about" id="nosotros" aria-labelledby="about-title">
+  <p class="eyebrow">Nosotros</p>
+  <h2 id="about-title">Más que ropa.<br />Una forma de expresión.</h2>
+  <p>Creemos que vestir es contar una historia sin palabras. Por eso reunimos piezas versátiles y actuales que te permiten crear tu propia manera de estar en el mundo.</p>
+</section>
+
+<section class="benefits" aria-label="Beneficios de TramaModa">
+  <article>
+    <i class="pi pi-star" aria-hidden="true"></i>
+    <h2>Estilo propio</h2>
+    <p>Prendas para expresar tu esencia.</p>
+  </article>
+  <article>
+    <i class="pi pi-compass" aria-hidden="true"></i>
+    <h2>Selección actual</h2>
+    <p>Propuestas para diferentes ocasiones.</p>
+  </article>
+  <article>
+    <i class="pi pi-comments" aria-hidden="true"></i>
+    <h2>Atención cercana</h2>
+    <p>Una experiencia de compra pensada para ti.</p>
+  </article>
+</section>

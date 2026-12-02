@@ -1,0 +1,27 @@
+<section class="detail">
+  @if (loading()) {
+    <p class="detail-state" role="status">Cargando producto...</p>
+  } @else if (errorMessage()) {
+    <div class="detail-state">
+      <p role="alert">{{ errorMessage() }}</p>
+      <a routerLink="/catalogo" class="back-link">Volver al catálogo</a>
+    </div>
+  } @else if (product(); as item) {
+    <div class="detail-image" role="img" [attr.aria-label]="'Imagen próximamente para ' + item.nombre">
+      <i class="pi pi-image" aria-hidden="true"></i>
+      <span>Imagen próximamente</span>
+    </div>
+    <div class="detail-copy">
+      <p class="eyebrow">TramaModa</p>
+      <h1>{{ item.nombre }}</h1>
+      <p class="detail-price">{{ price(item.precio) | currency:'COP':'symbol-narrow':'1.0-0' }}</p>
+      @if (item.descripcion) {
+        <p class="description">{{ item.descripcion }}</p>
+      } @else {
+        <p class="description">Producto disponible en el catálogo de TramaModa.</p>
+      }
+      <p class="availability">La compra en línea todavía no está disponible.</p>
+      <a routerLink="/catalogo" class="back-link">Volver al catálogo</a>
+    </div>
+  }
+</section>

@@ -1,0 +1,36 @@
+<header class="store-header">
+  <a class="store-logo" routerLink="/" aria-label="TramaModa, inicio" (click)="closeMenu()">
+    TRAMAMODA
+  </a>
+
+  <button
+    class="menu-toggle"
+    type="button"
+    (click)="toggleMenu()"
+    [attr.aria-expanded]="menuOpen()"
+    aria-controls="store-navigation"
+    aria-label="Abrir menú de navegación"
+  >
+    <i [class]="menuOpen() ? 'pi pi-times' : 'pi pi-bars'" aria-hidden="true"></i>
+  </button>
+
+  <nav id="store-navigation" class="store-navigation" [class.open]="menuOpen()" aria-label="Navegación principal">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">Inicio</a>
+    <a routerLink="/catalogo" (click)="closeMenu()">Hombre</a>
+    <a routerLink="/catalogo" (click)="closeMenu()">Mujer</a>
+    <a routerLink="/catalogo" (click)="closeMenu()">Colecciones</a>
+    <a href="#nosotros" (click)="closeMenu()">Nosotros</a>
+  </nav>
+
+  <div class="store-actions" aria-label="Acciones de la tienda">
+    <a routerLink="/catalogo" aria-label="Buscar productos" title="Buscar productos">
+      <i class="pi pi-search" aria-hidden="true"></i>
+    </a>
+    <a routerLink="/login" aria-label="Acceder a la cuenta" title="Acceder a la cuenta">
+      <i class="pi pi-user" aria-hidden="true"></i>
+    </a>
+    <button type="button" aria-label="Carrito no disponible" title="Carrito próximo" disabled>
+      <i class="pi pi-shopping-bag" aria-hidden="true"></i>
+    </button>
+  </div>
+</header>
