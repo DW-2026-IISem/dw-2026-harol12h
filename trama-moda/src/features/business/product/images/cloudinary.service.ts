@@ -19,7 +19,7 @@ export class CloudinaryService {
   configure(): void {
     const status = this.getConfigStatus();
     if (!status.configured) {
-      throw new Error("Cloudinary no está configurado.");
+      throw new Error("CLOUDINARY_NOT_CONFIGURED");
     }
     cloudinary.config({
       cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -40,7 +40,15 @@ export class CloudinaryService {
         },
         (error, result) => {
           if (error || !result) {
-            reject(error ?? new Error("Cloudinary no devolvió un resultado."));
+            const providerCode =
+              error && typeof error === "object" && "http_code" in error
+                ? error.http_code
+                : undefined;
+            console.error("[product-image] Cloudinary upload failed", {
+              phase: "cloudinary-upload",
+              providerCode,
+            });
+            reject(new Error("CLOUDINARY_UNAVAILABLE"));
             return;
           }
           resolve(result);
@@ -52,6 +60,21 @@ export class CloudinaryService {
 
   async destroy(publicId: string): Promise<void> {
     this.configure();
-    await cloudinary.uploader.destroy(publicId, { resource_type: "image", invalidate: true });
+    try {
+      await cloudinary.uploader.destroy(publicId, {
+        resource_type: "image",
+        invalidate: true,
+      });
+    } catch (error) {
+      const providerCode =
+        error && typeof error === "object" && "http_code" in error
+          ? error.http_code
+          : undefined;
+      console.error("[product-image] Cloudinary delete failed", {
+        phase: "cloudinary-delete",
+        providerCode,
+      });
+      throw new Error("CLOUDINARY_UNAVAILABLE");
+    }
   }
 }

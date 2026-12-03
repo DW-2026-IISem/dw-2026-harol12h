@@ -43,11 +43,21 @@
   </label>
   <label>
     <span>Precio mínimo</span>
-    <input type="number" min="0" [value]="minPrice() ?? ''" (input)="setMinPrice($any($event.target).value)" />
+    <input
+      type="number"
+      min="0"
+      [value]="minPrice() ?? ''"
+      (input)="setMinPrice($any($event.target).value)"
+    />
   </label>
   <label>
     <span>Precio máximo</span>
-    <input type="number" min="0" [value]="maxPrice() ?? ''" (input)="setMaxPrice($any($event.target).value)" />
+    <input
+      type="number"
+      min="0"
+      [value]="maxPrice() ?? ''"
+      (input)="setMaxPrice($any($event.target).value)"
+    />
   </label>
   <label>
     <span>Ordenar</span>
@@ -73,16 +83,38 @@
       @for (product of products(); track product.id) {
         <a [routerLink]="['/catalogo', product.id]" class="catalog-card">
           @if (primaryImage(product); as image) {
-            <img class="catalog-product-image" [src]="image.secure_url" [alt]="image.alt_text || product.nombre" loading="lazy" decoding="async" />
+            @if (!failedProductImages().has(product.id)) {
+              <img
+                class="catalog-product-image"
+                [src]="displayImageUrl(image.secure_url)"
+                [alt]="image.alt_text || product.nombre"
+                loading="lazy"
+                decoding="async"
+                (error)="markProductImageFailed(product.id)"
+              />
+            } @else {
+              <div
+                class="catalog-placeholder"
+                role="img"
+                [attr.aria-label]="'Imagen no disponible para ' + product.nombre"
+              >
+                <i class="pi pi-image" aria-hidden="true"></i>
+                <span>Imagen no disponible</span>
+              </div>
+            }
           } @else {
-            <div class="catalog-placeholder" role="img" [attr.aria-label]="'Imagen próximamente para ' + product.nombre">
+            <div
+              class="catalog-placeholder"
+              role="img"
+              [attr.aria-label]="'Imagen próximamente para ' + product.nombre"
+            >
               <i class="pi pi-image" aria-hidden="true"></i>
               <span>Imagen próximamente</span>
             </div>
           }
           <div class="catalog-card-copy">
             <h2>{{ product.nombre }}</h2>
-            <p>{{ price(product.precio) | currency:'COP':'symbol-narrow':'1.0-0' }}</p>
+            <p>{{ price(product.precio) | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</p>
           </div>
         </a>
       }
@@ -90,4 +122,7 @@
   }
 </section>
 
-<p class="purchase-note">La compra en línea todavía no está disponible. Puedes explorar los productos y los detalles de cada pieza.</p>
+<p class="purchase-note">
+  La compra en línea todavía no está disponible. Puedes explorar los productos y los detalles de
+  cada pieza.
+</p>

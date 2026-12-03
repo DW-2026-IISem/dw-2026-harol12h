@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "build": "tsc",
+    "test:images": "node --test -r ts-node/register src/features/business/product/images/product-image.validation.test.ts",
     "dev": "nodemon --watch src --ext ts --exec ts-node -- src/server.ts",
     "init-admin": "ts-node src/database/init-admin.ts",
     "seed:auth-test": "ts-node src/database/seeders/auth-test.seeder.ts",

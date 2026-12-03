@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { toNumber } from '../../../core/models/api.model';
 import { Product } from '../../../core/models/product.model';
 import { ProductImage } from '../../../core/models/product.model';
+import { optimizedCloudinaryUrl } from '../../../core/utils/cloudinary-image';
 import { StorefrontApi } from '../services/storefront-api';
 
 @Component({
@@ -22,6 +23,7 @@ export class Home {
   readonly products = signal<Product[]>([]);
   readonly loading = signal(true);
   readonly errorMessage = signal('');
+  readonly failedProductImages = signal<Set<number>>(new Set());
 
   readonly heroImage =
     'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=88';
@@ -54,11 +56,18 @@ export class Home {
   }
 
   primaryImage(product: Product): ProductImage | null {
-    const images = [...(product.images ?? [])].sort((a, b) =>
-      Number(b.is_primary) - Number(a.is_primary) ||
-      a.sort_order - b.sort_order ||
-      a.id - b.id,
+    const images = [...(product.images ?? [])].sort(
+      (a, b) =>
+        Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order || a.id - b.id,
     );
     return images[0] ?? null;
+  }
+
+  displayImageUrl(url: string): string {
+    return optimizedCloudinaryUrl(url, 700);
+  }
+
+  markProductImageFailed(productId: number): void {
+    this.failedProductImages.update((failed) => new Set(failed).add(productId));
   }
 }

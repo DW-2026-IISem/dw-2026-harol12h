@@ -1,1 +1,86 @@
-:host { display: block; }
+:host {
+  display: block;
+}
+.image-picker {
+  display: flex;
+  min-height: 150px;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px dashed #9ca3af;
+  border-radius: 10px;
+  background: #f8f8f8;
+  color: #555;
+  cursor: pointer;
+  padding: 20px;
+  text-align: center;
+}
+.image-picker i {
+  font-size: 26px;
+}
+.image-picker:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.image-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.image-action {
+  min-height: 40px;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.image-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.image-action-primary {
+  border: 1px solid #171717;
+  background: #171717;
+  color: #fff;
+}
+.image-action-primary:hover:not(:disabled) {
+  background: #333;
+}
+.image-action-neutral {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+}
+.image-action-neutral:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+.image-action-cancel {
+  border: 1px solid #fecaca;
+  background: #fff;
+  color: #991b1b;
+}
+.image-action-cancel:hover:not(:disabled) {
+  background: #fef2f2;
+}
+.upload-progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 8px;
+  accent-color: #171717;
+}
+@media (max-width: 640px) {
+  .image-selection-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .image-action {
+    width: 100%;
+  }
+}

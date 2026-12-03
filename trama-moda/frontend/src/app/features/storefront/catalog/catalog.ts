@@ -9,6 +9,7 @@ import { StorefrontApi } from '../services/storefront-api';
 import { CategoryApi } from '../../categories/category-api';
 import { Category } from '../../../core/models/category.model';
 import { ProductImage } from '../../../core/models/product.model';
+import { optimizedCloudinaryUrl } from '../../../core/utils/cloudinary-image';
 import { CollectionApi } from '../../collections/collection-api';
 import { Collection } from '../../../core/models/collection.model';
 
@@ -33,6 +34,7 @@ export class Catalog {
   readonly collections = signal<Collection[]>([]);
   readonly loading = signal(true);
   readonly errorMessage = signal('');
+  readonly failedProductImages = signal<Set<number>>(new Set());
   readonly search = signal('');
   readonly categoryId = signal<number | null>(null);
   readonly collectionId = signal<number | null>(null);
@@ -61,12 +63,14 @@ export class Catalog {
     }
 
     this.categoryApi.list().subscribe({
-      next: (categories) => this.categories.set(categories.filter((category) => category.is_active)),
+      next: (categories) =>
+        this.categories.set(categories.filter((category) => category.is_active)),
       error: () => this.categories.set([]),
     });
 
     this.collectionApi.list().subscribe({
-      next: (collections) => this.collections.set(collections.filter((collection) => collection.is_active)),
+      next: (collections) =>
+        this.collections.set(collections.filter((collection) => collection.is_active)),
       error: () => this.collections.set([]),
     });
 
@@ -92,12 +96,19 @@ export class Catalog {
   }
 
   primaryImage(product: Product): ProductImage | null {
-    const images = [...(product.images ?? [])].sort((a, b) =>
-      Number(b.is_primary) - Number(a.is_primary) ||
-      a.sort_order - b.sort_order ||
-      a.id - b.id,
+    const images = [...(product.images ?? [])].sort(
+      (a, b) =>
+        Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order || a.id - b.id,
     );
     return images[0] ?? null;
+  }
+
+  displayImageUrl(url: string): string {
+    return optimizedCloudinaryUrl(url, 700);
+  }
+
+  markProductImageFailed(productId: number): void {
+    this.failedProductImages.update((failed) => new Set(failed).add(productId));
   }
 
   setSearch(value: string): void {
@@ -158,17 +169,22 @@ export class Catalog {
         product.nombre.toLocaleLowerCase().includes(term) ||
         (product.descripcion?.toLocaleLowerCase().includes(term) ?? false);
       const matchesCategory =
-        this.categoryId() === null ||
-        product.category_id === this.categoryId();
+        this.categoryId() === null || product.category_id === this.categoryId();
       const matchesCollection =
         this.collectionId() === null ||
         (product.collections?.some((collection) => collection.id === this.collectionId()) ?? false);
-      const matchesGender =
-        this.gender() === null || product.commercial_gender === this.gender();
+      const matchesGender = this.gender() === null || product.commercial_gender === this.gender();
       const price = this.price(product.precio);
       const matchesMin = this.minPrice() === null || price >= this.minPrice()!;
       const matchesMax = this.maxPrice() === null || price <= this.maxPrice()!;
-      return matchesSearch && matchesCategory && matchesCollection && matchesGender && matchesMin && matchesMax;
+      return (
+        matchesSearch &&
+        matchesCategory &&
+        matchesCollection &&
+        matchesGender &&
+        matchesMin &&
+        matchesMax
+      );
     });
 
     if (this.sort() === 'price-asc') {
@@ -178,9 +194,7 @@ export class Catalog {
     } else if (this.sort() === 'name') {
       filtered = [...filtered].sort((a, b) => a.nombre.localeCompare(b.nombre));
     } else {
-      filtered = [...filtered].sort((a, b) =>
-        (b.createdAt ?? '').localeCompare(a.createdAt ?? ''),
-      );
+      filtered = [...filtered].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
     }
 
     this.products.set(filtered);

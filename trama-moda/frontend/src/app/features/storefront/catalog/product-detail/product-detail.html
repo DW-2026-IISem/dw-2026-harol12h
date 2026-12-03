@@ -7,21 +7,86 @@
       <a routerLink="/catalogo" class="back-link">Volver al catálogo</a>
     </div>
   } @else if (product(); as item) {
-    @if (item.images?.length) {
-      <div class="detail-gallery">
-        @if (selectedImage(); as activeImage) {
-          <img class="detail-main-image" [src]="activeImage.secure_url" [alt]="activeImage.alt_text || item.nombre" />
-        }
-        <div class="detail-thumbnails">
-          @for (image of item.images; track image.id) {
-            <button type="button" (click)="selectImage(image)" [attr.aria-label]="image.alt_text || 'Ver imagen del producto'">
-              <img [src]="image.secure_url" [alt]="image.alt_text || item.nombre" loading="lazy" decoding="async" />
+    @if (orderedImages().length) {
+      <div
+        class="detail-gallery"
+        role="region"
+        aria-label="Galería de imágenes del producto"
+        tabindex="0"
+        (keydown)="onGalleryKeydown($event)"
+      >
+        <div
+          class="detail-viewer"
+          (pointerdown)="onGalleryPointerDown($event)"
+          (pointerup)="onGalleryPointerUp($event)"
+          (pointercancel)="clearGalleryPointer()"
+        >
+          @if (selectedImage(); as activeImage) {
+            @if (!selectedImageFailed()) {
+              <img
+                class="detail-main-image"
+                [src]="displayImageUrl(activeImage.secure_url, 1200)"
+                [alt]="activeImage.alt_text || item.nombre"
+                (error)="markSelectedImageFailed()"
+              />
+            } @else {
+              <div
+                class="detail-image detail-image-unavailable"
+                role="img"
+                [attr.aria-label]="'Imagen no disponible para ' + item.nombre"
+              >
+                <i class="pi pi-image" aria-hidden="true"></i>
+                <span>Imagen no disponible</span>
+              </div>
+            }
+          }
+          @if (orderedImages().length > 1) {
+            <button
+              type="button"
+              class="gallery-arrow gallery-previous"
+              aria-label="Ver fotografía anterior"
+              (click)="navigateImages(-1)"
+            >
+              <i class="pi pi-angle-left" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="gallery-arrow gallery-next"
+              aria-label="Ver fotografía siguiente"
+              (click)="navigateImages(1)"
+            >
+              <i class="pi pi-angle-right" aria-hidden="true"></i>
+            </button>
+          }
+          <span class="gallery-position" aria-live="polite" aria-atomic="true">
+            {{ selectedIndex() + 1 }} / {{ orderedImages().length }}
+          </span>
+        </div>
+        <div class="detail-thumbnails" role="group" aria-label="Elegir fotografía">
+          @for (image of orderedImages(); track image.id; let index = $index) {
+            <button
+              type="button"
+              (click)="selectImage(image)"
+              [attr.aria-label]="'Ver fotografía ' + (index + 1) + ' de ' + orderedImages().length"
+              [attr.aria-pressed]="selectedIndex() === index"
+              [class.active]="selectedIndex() === index"
+            >
+              <img
+                [src]="displayImageUrl(image.secure_url, 240)"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
             </button>
           }
         </div>
       </div>
     } @else {
-      <div class="detail-image" role="img" [attr.aria-label]="'Imagen próximamente para ' + item.nombre">
+      <div
+        class="detail-image"
+        role="img"
+        [attr.aria-label]="'Imagen próximamente para ' + item.nombre"
+      >
         <i class="pi pi-image" aria-hidden="true"></i>
         <span>Imagen próximamente</span>
       </div>
@@ -29,18 +94,32 @@
     <div class="detail-copy">
       <p class="eyebrow">TramaModa</p>
       <h1>{{ item.nombre }}</h1>
-      <p class="detail-price">{{ price(item.precio) | currency:'COP':'symbol-narrow':'1.0-0' }}</p>
+      <p class="detail-price">
+        {{ price(item.precio) | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+      </p>
       @if (item.category) {
         <p class="category-line">Categoría: {{ item.category.name }}</p>
       }
       @if (item.commercial_gender) {
-        <p class="category-line">Género comercial: {{ item.commercial_gender === 'hombre' ? 'Hombre' : item.commercial_gender === 'mujer' ? 'Mujer' : 'Unisex' }}</p>
+        <p class="category-line">
+          Género comercial:
+          {{
+            item.commercial_gender === 'hombre'
+              ? 'Hombre'
+              : item.commercial_gender === 'mujer'
+                ? 'Mujer'
+                : 'Unisex'
+          }}
+        </p>
       }
       @if (item.collections?.length) {
         <p class="category-line">
           Colecciones:
           @for (collection of item.collections; track collection.id; let last = $last) {
-            {{ collection.nombre }}@if (!last) {, }
+            {{ collection.nombre }}
+            @if (!last) {
+              ,
+            }
           }
         </p>
       }
@@ -55,8 +134,12 @@
           @for (variant of item.variants; track variant.id) {
             <p>
               {{ variant.nombre }}
-              @if (variant.talla) { — Talla {{ variant.talla }} }
-              @if (variant.color) { — Color {{ variant.color }} }
+              @if (variant.talla) {
+                — Talla {{ variant.talla }}
+              }
+              @if (variant.color) {
+                — Color {{ variant.color }}
+              }
               @if (stockForVariant(variant) !== null) {
                 — {{ (stockForVariant(variant) ?? 0) > 0 ? 'Disponible' : 'Agotada' }}
               } @else {
@@ -66,7 +149,9 @@
           }
         </div>
       } @else {
-        <p class="availability">Disponibilidad no configurada: este producto no tiene variantes registradas.</p>
+        <p class="availability">
+          Disponibilidad no configurada: este producto no tiene variantes registradas.
+        </p>
       }
       @if (availability() === 'available') {
         <p class="availability">Hay existencias registradas en inventario.</p>
