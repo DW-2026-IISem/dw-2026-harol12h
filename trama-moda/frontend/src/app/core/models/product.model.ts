@@ -1,5 +1,14 @@
 import { Money, Status, Timestamps } from './api.model';
 
+export interface ProductImage {
+  id: number;
+  product_id: number;
+  secure_url: string;
+  alt_text: string | null;
+  sort_order: number;
+  is_primary: boolean;
+}
+
 /** Producto según el modelo Product de Sequelize. */
 export interface Product extends Timestamps {
   id: number;
@@ -13,6 +22,7 @@ export interface Product extends Timestamps {
   is_featured?: boolean;
   collection_ids?: number[];
   collections?: Array<{ id: number; nombre: string; is_active: boolean }>;
+  images?: ProductImage[];
   status: Status;
 }
 

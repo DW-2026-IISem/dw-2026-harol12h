@@ -29,8 +29,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   const isPublicStorefrontEndpoint =
     req.method.toUpperCase() === 'GET' &&
-    /\/api\/(productos|categorias|colecciones|variantes)(?:\/\d+)?\/?(?:[?#]|$)/i.test(
-      req.url,
+    (
+      /\/api\/productos\/\d+\/imagenes(?:[?#]|$)/i.test(req.url) ||
+      /\/api\/(productos|categorias|colecciones|variantes)(?:\/\d+)?\/?(?:[?#]|$)/i.test(req.url)
     );
   if (isPublicStorefrontEndpoint) {
     return next(req.clone({ headers: req.headers.delete('Authorization') }));

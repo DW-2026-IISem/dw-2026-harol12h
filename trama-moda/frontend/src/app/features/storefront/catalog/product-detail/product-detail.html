@@ -9,9 +9,16 @@
   } @else if (product(); as item) {
     @if (item.images?.length) {
       <div class="detail-gallery">
-        @for (image of item.images; track image.id) {
-          <img [src]="image.secure_url" [alt]="image.alt_text || item.nombre" />
+        @if (selectedImage(); as activeImage) {
+          <img class="detail-main-image" [src]="activeImage.secure_url" [alt]="activeImage.alt_text || item.nombre" />
         }
+        <div class="detail-thumbnails">
+          @for (image of item.images; track image.id) {
+            <button type="button" (click)="selectImage(image)" [attr.aria-label]="image.alt_text || 'Ver imagen del producto'">
+              <img [src]="image.secure_url" [alt]="image.alt_text || item.nombre" loading="lazy" decoding="async" />
+            </button>
+          }
+        </div>
       </div>
     } @else {
       <div class="detail-image" role="img" [attr.aria-label]="'Imagen próximamente para ' + item.nombre">

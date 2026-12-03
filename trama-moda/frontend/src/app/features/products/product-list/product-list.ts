@@ -21,6 +21,7 @@ import { CategoryApi } from '../../categories/category-api';
 import { CurrencyPipe } from '@angular/common';
 import { Tag } from 'primeng/tag';
 import { HasPermission } from '../../../shared/directives/has-permission';
+import { ProductImageManager } from '../product-image-manager/product-image-manager';
 
 @Component({
   selector: 'app-product-list',
@@ -37,6 +38,7 @@ import { HasPermission } from '../../../shared/directives/has-permission';
     CurrencyPipe,
     Tag,
     HasPermission,
+    ProductImageManager,
   ],
   providers: [ConfirmationService],
   templateUrl: './product-list.html',
@@ -53,6 +55,7 @@ export class ProductList {
   readonly error = signal('');
   readonly search = signal('');
   readonly dialogVisible = signal(false);
+  readonly imageDialogVisible = signal(false);
   readonly selectedProduct = signal<Product | null>(null);
   private readonly categoryApi = inject(CategoryApi);
 
@@ -124,6 +127,11 @@ loadProducts(): void {
   openEdit(product: Product): void {
     this.selectedProduct.set(product);
     this.dialogVisible.set(true);
+  }
+
+  openImages(product: Product): void {
+    this.selectedProduct.set(product);
+    this.imageDialogVisible.set(true);
   }
 
   saveProduct(payload: ProductPayload): void {

@@ -111,6 +111,15 @@
             />
 
             <p-button
+              *appHasPermission="'GET /api/productos/:id/imagenes/admin'"
+              icon="pi pi-images"
+              severity="secondary"
+              [text]="true"
+              ariaLabel="Gestionar imágenes"
+              (onClick)="openImages(product)"
+            />
+
+            <p-button
               *appHasPermission="'PATCH /api/productos/:id/deactivate'"
               icon="pi pi-ban"
               severity="danger"
@@ -140,4 +149,17 @@
     (save)="saveProduct($event)"
     (cancel)="closeDialog()"
   />
+</p-dialog>
+
+<p-dialog
+  header="Galería del producto"
+  [visible]="imageDialogVisible()"
+  (visibleChange)="imageDialogVisible.set($event)"
+  [modal]="true"
+  [closable]="true"
+  [style]="{ width: 'min(95vw, 52rem)' }"
+>
+  @if (selectedProduct()) {
+    <app-product-image-manager [product]="selectedProduct()" />
+  }
 </p-dialog>

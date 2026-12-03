@@ -47,10 +47,14 @@
     <div class="product-grid">
       @for (product of products(); track product.id) {
         <a [routerLink]="['/catalogo', product.id]" class="product-card">
-          <div class="product-placeholder" role="img" [attr.aria-label]="'Imagen próximamente para ' + product.nombre">
-            <i class="pi pi-image" aria-hidden="true"></i>
-            <span>Imagen próximamente</span>
-          </div>
+          @if (primaryImage(product); as image) {
+            <img class="storefront-product-image" [src]="image.secure_url" [alt]="image.alt_text || product.nombre" loading="lazy" decoding="async" />
+          } @else {
+            <div class="product-placeholder" role="img" [attr.aria-label]="'Imagen próximamente para ' + product.nombre">
+              <i class="pi pi-image" aria-hidden="true"></i>
+              <span>Imagen próximamente</span>
+            </div>
+          }
           <h3>{{ product.nombre }}</h3>
           <p>{{ price(product.precio) | currency:'COP':'symbol-narrow':'1.0-0' }}</p>
         </a>

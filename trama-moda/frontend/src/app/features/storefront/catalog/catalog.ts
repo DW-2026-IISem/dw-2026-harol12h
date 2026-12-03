@@ -8,6 +8,7 @@ import { Product } from '../../../core/models/product.model';
 import { StorefrontApi } from '../services/storefront-api';
 import { CategoryApi } from '../../categories/category-api';
 import { Category } from '../../../core/models/category.model';
+import { ProductImage } from '../../../core/models/product.model';
 import { CollectionApi } from '../../collections/collection-api';
 import { Collection } from '../../../core/models/collection.model';
 
@@ -88,6 +89,15 @@ export class Catalog {
 
   price(value: Product['precio']): number {
     return toNumber(value);
+  }
+
+  primaryImage(product: Product): ProductImage | null {
+    const images = [...(product.images ?? [])].sort((a, b) =>
+      Number(b.is_primary) - Number(a.is_primary) ||
+      a.sort_order - b.sort_order ||
+      a.id - b.id,
+    );
+    return images[0] ?? null;
   }
 
   setSearch(value: string): void {

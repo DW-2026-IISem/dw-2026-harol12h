@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 
 import { toNumber } from '../../../core/models/api.model';
 import { Product } from '../../../core/models/product.model';
+import { ProductImage } from '../../../core/models/product.model';
 import { StorefrontApi } from '../services/storefront-api';
 
 @Component({
@@ -50,5 +51,14 @@ export class Home {
 
   price(value: Product['precio']): number {
     return toNumber(value);
+  }
+
+  primaryImage(product: Product): ProductImage | null {
+    const images = [...(product.images ?? [])].sort((a, b) =>
+      Number(b.is_primary) - Number(a.is_primary) ||
+      a.sort_order - b.sort_order ||
+      a.id - b.id,
+    );
+    return images[0] ?? null;
   }
 }

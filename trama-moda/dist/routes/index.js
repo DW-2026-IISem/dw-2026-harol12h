@@ -14,6 +14,7 @@ const supplier_routes_1 = require("../features/business/supplier/supplier.routes
 const user_routes_1 = require("../features/business/user/user.routes");
 const auth_routes_1 = require("../features/auth/auth.routes");
 const admin_routes_1 = require("../features/auth/admin.routes");
+const product_image_routes_1 = require("../features/business/product/images/product-image.routes");
 class Routes {
     constructor() {
         this.clientRoutes = new client_routes_1.ClientRoutes();
@@ -29,6 +30,7 @@ class Routes {
         this.userRoutes = new user_routes_1.UserRoutes();
         this.authRoutes = new auth_routes_1.AuthRoutes();
         this.adminRoutes = new admin_routes_1.AdminRoutes();
+        this.productImageRoutes = new product_image_routes_1.ProductImageRoutes();
     }
 }
 exports.Routes = Routes;

@@ -45,6 +45,7 @@ export class App {
     this.routePrv.categoryRoutes.routes(this.app);
     this.routePrv.supplierRoutes.routes(this.app);
     this.routePrv.userRoutes.routes(this.app);
+    this.routePrv.productImageRoutes.routes(this.app);
   }
 
   public async listen(): Promise<void> {

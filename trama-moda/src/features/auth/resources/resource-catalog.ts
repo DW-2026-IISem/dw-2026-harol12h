@@ -34,6 +34,13 @@ export const RESOURCE_CATALOG: readonly CatalogResource[] = [
   { method: "PUT", path: "/api/productos/:id", description: "Actualizar producto", roles: STAFF },
   { method: "DELETE", path: "/api/productos/:id", description: "Desactivar producto", roles: ADMIN },
   { method: "PATCH", path: "/api/productos/:id/deactivate", description: "Desactivar producto", roles: ADMIN },
+  { method: "GET", path: "/api/productos/:id/imagenes", description: "Consultar galería pública de producto" },
+  { method: "GET", path: "/api/productos/:id/imagenes/admin", description: "Consultar galería administrativa de producto", roles: ADMIN },
+  { method: "POST", path: "/api/productos/:id/imagenes", description: "Subir imagen de producto", roles: ADMIN },
+  { method: "PATCH", path: "/api/productos/:id/imagenes/:imageId/principal", description: "Establecer imagen principal", roles: ADMIN },
+  { method: "PATCH", path: "/api/productos/:id/imagenes/orden", description: "Modificar orden de imágenes", roles: ADMIN },
+  { method: "PATCH", path: "/api/productos/:id/imagenes/:imageId", description: "Modificar texto alternativo", roles: ADMIN },
+  { method: "DELETE", path: "/api/productos/:id/imagenes/:imageId", description: "Eliminar imagen de producto", roles: ADMIN },
 
   { method: "GET", path: "/api/variantes", description: "Listar variantes" },
   { method: "POST", path: "/api/variantes", description: "Crear variante", roles: STAFF },

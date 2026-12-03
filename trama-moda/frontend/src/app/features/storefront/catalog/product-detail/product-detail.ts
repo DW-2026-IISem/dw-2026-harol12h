@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toNumber } from '../../../../core/models/api.model';
 import { Product } from '../../../../core/models/product.model';
 import { StorefrontApi } from '../../services/storefront-api';
+import { ProductImage } from '../../../../core/models/product.model';
 
 @Component({
   selector: 'app-storefront-product-detail',
@@ -35,6 +36,7 @@ export class ProductDetail {
   }) | null>(null);
   readonly loading = signal(true);
   readonly errorMessage = signal('');
+  readonly selectedImage = signal<ProductImage | null>(null);
 
   constructor() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -47,6 +49,7 @@ export class ProductDetail {
     this.api.get(id).subscribe({
       next: (product) => {
         this.product.set(product.status === 'active' ? product : null);
+        this.selectedImage.set(this.primaryImage(product));
         this.loading.set(false);
         if (product.status !== 'active') {
           this.errorMessage.set('Este producto no está disponible.');
@@ -61,6 +64,19 @@ export class ProductDetail {
 
   price(value: Product['precio']): number {
     return toNumber(value);
+  }
+
+  primaryImage(product: Product): ProductImage | null {
+    const images = [...((product as Product & { images?: ProductImage[] }).images ?? [])].sort((a, b) =>
+      Number(b.is_primary) - Number(a.is_primary) ||
+      a.sort_order - b.sort_order ||
+      a.id - b.id,
+    );
+    return images[0] ?? null;
+  }
+
+  selectImage(image: ProductImage): void {
+    this.selectedImage.set(image);
   }
 
   availability(): 'unknown' | 'available' | 'out-of-stock' {

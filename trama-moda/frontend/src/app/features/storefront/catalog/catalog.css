@@ -12,6 +12,7 @@
 .catalog-card { color:#171717; text-decoration:none; }
 .catalog-placeholder { aspect-ratio:3/4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:#f2f2f2; color:#777; }
 .catalog-placeholder i { font-size:28px; }
+.catalog-product-image { width:100%; aspect-ratio:3/4; object-fit:cover; display:block; background:#f2f2f2; }
 .catalog-placeholder span { font-size:12px; letter-spacing:.08em; }
 .catalog-card-copy { display:flex; justify-content:space-between; gap:12px; padding-top:14px; }
 .catalog-card-copy h2 { margin:0; font-size:15px; }
