@@ -128,35 +128,128 @@
       } @else {
         <p class="description">Producto disponible en el catálogo de TramaModa.</p>
       }
-      @if (item.variants?.length) {
-        <div class="variant-list">
-          <h2>Variantes disponibles</h2>
-          @for (variant of item.variants; track variant.id) {
-            <p>
-              {{ variant.nombre }}
-              @if (variant.talla) {
-                — Talla {{ variant.talla }}
-              }
-              @if (variant.color) {
-                — Color {{ variant.color }}
-              }
-              @if (stockForVariant(variant) !== null) {
-                — {{ (stockForVariant(variant) ?? 0) > 0 ? 'Disponible' : 'Agotada' }}
-              } @else {
-                — Disponibilidad no configurada
-              }
+      <div class="variant-selectors">
+        @if (activeVariants().length === 0) {
+          <p class="selector-note">Este producto no tiene variantes activas registradas.</p>
+        } @else {
+          @if (sizeOptions().length) {
+            <section class="selector-group" aria-labelledby="size-selector-title">
+              <h2 id="size-selector-title">Selecciona tu talla</h2>
+              <div class="variant-options" role="group" aria-labelledby="size-selector-title">
+                @for (option of sizeOptions(); track option.key) {
+                  <button
+                    type="button"
+                    class="variant-option size-option"
+                    [attr.data-size-key]="option.key"
+                    [class.selected]="selectedSizeKey() === option.key"
+                    [class.incompatible]="!isSizeCompatible(option.key)"
+                    [attr.aria-pressed]="selectedSizeKey() === option.key"
+                    [attr.aria-label]="
+                      'Talla ' +
+                      option.label +
+                      (!isSizeCompatible(option.key)
+                        ? ', sin combinación con ' + selectedColor()?.label
+                        : '')
+                    "
+                    (click)="selectSize(option.key)"
+                  >
+                    {{ option.label }}
+                    @if (!isSizeCompatible(option.key)) {
+                      <span class="option-hint">Sin combinación</span>
+                    }
+                  </button>
+                }
+              </div>
+            </section>
+          } @else {
+            <p class="selector-note">No hay tallas configuradas en las variantes activas.</p>
+          }
+
+          @if (colorOptions().length) {
+            <section class="selector-group" aria-labelledby="color-selector-title">
+              <h2 id="color-selector-title">Selecciona tu color</h2>
+              <div
+                class="variant-options color-options"
+                role="group"
+                aria-labelledby="color-selector-title"
+              >
+                @for (option of colorOptions(); track option.key) {
+                  <button
+                    type="button"
+                    class="variant-option color-option"
+                    [attr.data-color-key]="option.key"
+                    [class.selected]="selectedColorKey() === option.key"
+                    [class.incompatible]="!isColorCompatible(option.key)"
+                    [attr.aria-pressed]="selectedColorKey() === option.key"
+                    [attr.aria-label]="
+                      'Color ' +
+                      option.label +
+                      (!isColorCompatible(option.key)
+                        ? ', sin combinación con talla ' + selectedSize()?.label
+                        : '')
+                    "
+                    (click)="selectColor(option.key)"
+                  >
+                    @if (colorSwatch(option.key); as swatch) {
+                      <span
+                        class="color-swatch"
+                        [style.background-color]="swatch"
+                        aria-hidden="true"
+                      ></span>
+                    }
+                    <span>{{ option.label }}</span>
+                    @if (!isColorCompatible(option.key)) {
+                      <span class="option-hint">Sin combinación</span>
+                    }
+                  </button>
+                }
+              </div>
+            </section>
+          } @else {
+            <p class="selector-note">No hay colores configurados en las variantes activas.</p>
+          }
+
+          @if (incompleteVariantCount() > 0) {
+            <p class="selector-note">
+              Hay {{ incompleteVariantCount() }} variante(s) activa(s) sin talla o color completos;
+              no se ofrecen como combinación seleccionable.
             </p>
           }
-        </div>
-      } @else {
-        <p class="availability">
-          Disponibilidad no configurada: este producto no tiene variantes registradas.
+          @if (!hasCompleteCombinations()) {
+            <p class="selector-note">No hay combinaciones con talla y color configurados.</p>
+          }
+          @if (duplicateCombinations().length > 0) {
+            <div class="variant-integrity-warning" role="alert">
+              @for (combination of duplicateCombinations(); track combination.key) {
+                <p>
+                  Hay variantes duplicadas para talla {{ combination.size.label }} y color
+                  {{ combination.color.label }}. La combinación requiere revisión administrativa.
+                </p>
+              }
+            </div>
+          }
+        }
+      </div>
+      @if (activeVariants().length > 0) {
+        <p
+          class="availability variant-availability"
+          [attr.data-state]="selectionState()"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {{ selectionMessage() }}
         </p>
       }
-      @if (availability() === 'available') {
-        <p class="availability">Hay existencias registradas en inventario.</p>
-      } @else if (availability() === 'out-of-stock') {
-        <p class="availability">Las variantes registradas no tienen existencias disponibles.</p>
+      @if (selectedVariant(); as selected) {
+        <div class="selected-variant" aria-label="Información de la variante seleccionada">
+          <h2>Variante seleccionada</h2>
+          <p>Talla: {{ selectedSize()?.label }}</p>
+          <p>Color: {{ selectedColor()?.label }}</p>
+          @if (selected.sku) {
+            <p>SKU: {{ selected.sku }}</p>
+          }
+        </div>
       }
       <p class="availability">La compra en línea todavía no está disponible.</p>
       <a routerLink="/catalogo" class="back-link">Volver al catálogo</a>

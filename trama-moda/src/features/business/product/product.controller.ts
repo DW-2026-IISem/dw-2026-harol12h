@@ -7,6 +7,7 @@ import { Inventory } from "../inventory/inventory.model";
 import { Collection } from "../catalog/collection.model";
 import { ProductImage } from "./product-image.model";
 import { ProductCollection } from "../catalog/product-collection.model";
+import { Branch } from "../branch/branch.model";
 
 type ProductRequestBody = Record<string, unknown>;
 
@@ -141,6 +142,15 @@ export class ProductController {
                 attributes: ["stock", "is_active", "branchId"],
                 where: { is_active: true },
                 required: false,
+                include: [
+                  {
+                    model: Branch,
+                    as: "branch",
+                    attributes: [],
+                    where: { is_active: true },
+                    required: true,
+                  },
+                ],
               },
             ],
           },

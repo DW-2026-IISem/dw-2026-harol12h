@@ -4,9 +4,56 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { toNumber } from '../../../../core/models/api.model';
 import { Product } from '../../../../core/models/product.model';
+import { ProductVariant } from '../../../../core/models/variant.model';
 import { StorefrontApi } from '../../services/storefront-api';
 import { ProductImage } from '../../../../core/models/product.model';
 import { optimizedCloudinaryUrl } from '../../../../core/utils/cloudinary-image';
+
+type VariantAttribute = 'talla' | 'color';
+type SelectionState =
+  | 'selection-required'
+  | 'missing-combination'
+  | 'duplicate-combination'
+  | 'available'
+  | 'out-of-stock'
+  | 'unconfigured'
+  | 'inconsistent';
+
+interface VariantOption {
+  key: string;
+  label: string;
+}
+
+interface VariantCombination {
+  key: string;
+  size: VariantOption;
+  color: VariantOption;
+  variants: ProductVariant[];
+}
+
+interface InventorySummary {
+  state: 'available' | 'out-of-stock' | 'unconfigured' | 'inconsistent';
+  units: number | null;
+}
+
+const COLOR_SWATCHES: Readonly<Record<string, string>> = {
+  negro: '#171717',
+  blanco: '#ffffff',
+  azul: '#2563eb',
+  'azul marino': '#1e3a5f',
+  rojo: '#dc2626',
+  verde: '#15803d',
+  beige: '#d8c3a5',
+  gris: '#808080',
+  amarillo: '#eab308',
+  marron: '#8b5e3c',
+  cafe: '#8b5e3c',
+  marrón: '#8b5e3c',
+  café: '#8b5e3c',
+  rosado: '#ec4899',
+  morado: '#7e22ce',
+  naranja: '#ea580c',
+};
 
 @Component({
   selector: 'app-storefront-product-detail',
@@ -31,16 +78,7 @@ export class ProductDetail {
           sort_order: number;
           is_primary: boolean;
         }>;
-        variants?: Array<{
-          id: number;
-          nombre: string;
-          descripcion: string | null;
-          talla: string | null;
-          color: string | null;
-          sku: string | null;
-          is_active: boolean;
-          inventories?: Array<{ stock: number; is_active: boolean }>;
-        }>;
+        variants?: ProductVariant[];
       })
     | null
   >(null);
@@ -56,6 +94,56 @@ export class ProductDetail {
   readonly selectedImage = computed(() => this.orderedImages()[this.selectedIndex()] ?? null);
   readonly selectedImageFailed = signal(false);
   private pointerStart: { x: number; y: number; pointerId: number } | null = null;
+  readonly activeVariants = computed(() =>
+    (this.product()?.variants ?? []).filter((variant) => variant.is_active),
+  );
+  readonly sizeOptions = computed(() => this.variantOptions('talla'));
+  readonly colorOptions = computed(() => this.variantOptions('color'));
+  readonly combinations = computed(() => this.buildCombinations());
+  readonly duplicateCombinations = computed(() =>
+    [...this.combinations().values()].filter((combination) => combination.variants.length > 1),
+  );
+  readonly incompleteVariantCount = computed(
+    () =>
+      this.activeVariants().filter(
+        (variant) =>
+          !this.normalizedLabel(variant.talla, 'talla') ||
+          !this.normalizedLabel(variant.color, 'color'),
+      ).length,
+  );
+  readonly hasCompleteCombinations = computed(() => this.combinations().size > 0);
+  readonly selectedSizeKey = signal<string | null>(null);
+  readonly selectedColorKey = signal<string | null>(null);
+  readonly selectedSize = computed(
+    () => this.sizeOptions().find((option) => option.key === this.selectedSizeKey()) ?? null,
+  );
+  readonly selectedColor = computed(
+    () => this.colorOptions().find((option) => option.key === this.selectedColorKey()) ?? null,
+  );
+  readonly selectedVariant = computed(() => {
+    const combination = this.currentCombination();
+    return combination?.variants.length === 1 ? combination.variants[0] : null;
+  });
+  readonly selectionState = computed<SelectionState>(() => {
+    const sizeKey = this.selectedSizeKey();
+    const colorKey = this.selectedColorKey();
+    if (sizeKey === null || colorKey === null) {
+      return 'selection-required';
+    }
+
+    const combination = this.combinations().get(this.combinationKey(sizeKey, colorKey));
+    if (!combination) {
+      return 'missing-combination';
+    }
+    if (combination.variants.length > 1) {
+      return 'duplicate-combination';
+    }
+    return this.inventorySummary(combination.variants[0]).state;
+  });
+  readonly availability = computed<InventorySummary | null>(() => {
+    const variant = this.selectedVariant();
+    return variant ? this.inventorySummary(variant) : null;
+  });
 
   constructor() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -70,6 +158,7 @@ export class ProductDetail {
         this.product.set(product.status === 'active' ? product : null);
         this.selectedIndex.set(0);
         this.loading.set(false);
+        this.initializeVariantSelection();
         if (product.status !== 'active') {
           this.errorMessage.set('Este producto no está disponible.');
         }
@@ -97,6 +186,153 @@ export class ProductDetail {
     const index = this.orderedImages().findIndex((candidate) => candidate.id === image.id);
     if (index >= 0) {
       this.setSelectedIndex(index);
+    }
+  }
+
+  selectSize(key: string): void {
+    if (this.sizeOptions().some((option) => option.key === key)) {
+      this.selectedSizeKey.set(key);
+    }
+  }
+
+  selectColor(key: string): void {
+    if (this.colorOptions().some((option) => option.key === key)) {
+      this.selectedColorKey.set(key);
+    }
+  }
+
+  isSizeCompatible(sizeKey: string): boolean {
+    const colorKey = this.selectedColorKey();
+    return colorKey === null || this.combinations().has(this.combinationKey(sizeKey, colorKey));
+  }
+
+  isColorCompatible(colorKey: string): boolean {
+    const sizeKey = this.selectedSizeKey();
+    return sizeKey === null || this.combinations().has(this.combinationKey(sizeKey, colorKey));
+  }
+
+  colorSwatch(colorKey: string): string | null {
+    return COLOR_SWATCHES[colorKey] ?? null;
+  }
+
+  selectionMessage(): string {
+    if (this.activeVariants().length === 0) {
+      return 'Este producto no tiene variantes activas registradas.';
+    }
+    if (!this.hasCompleteCombinations()) {
+      return 'No hay combinaciones con talla y color configurados.';
+    }
+
+    switch (this.selectionState()) {
+      case 'selection-required':
+        return 'Selecciona una talla y un color para consultar la disponibilidad.';
+      case 'missing-combination':
+        return 'Esta combinación no está disponible en el catálogo. Elige otra talla o color.';
+      case 'duplicate-combination':
+        return 'Esta combinación tiene variantes duplicadas y no se puede seleccionar con seguridad.';
+      case 'available': {
+        const units = this.availability()?.units ?? 0;
+        return `Disponible — ${units} ${units === 1 ? 'unidad' : 'unidades'}`;
+      }
+      case 'out-of-stock':
+        return 'Agotado en este momento.';
+      case 'unconfigured':
+        return 'Disponibilidad pendiente de configurar.';
+      case 'inconsistent':
+        return 'No se puede confirmar la disponibilidad por datos de inventario inconsistentes.';
+    }
+  }
+
+  private variantOptions(attribute: VariantAttribute): VariantOption[] {
+    const options = new Map<string, VariantOption>();
+    for (const variant of this.activeVariants()) {
+      const label = this.normalizedLabel(variant[attribute], attribute);
+      if (label && !options.has(label.key)) {
+        options.set(label.key, label);
+      }
+    }
+    return [...options.values()];
+  }
+
+  private normalizedLabel(
+    value: string | null | undefined,
+    attribute: VariantAttribute,
+  ): VariantOption | null {
+    const trimmed = value?.trim().replace(/\s+/g, ' ');
+    if (!trimmed) {
+      return null;
+    }
+    const key = trimmed.toLocaleLowerCase('es');
+    const label =
+      attribute === 'talla'
+        ? trimmed.toLocaleUpperCase('es')
+        : `${trimmed[0].toLocaleUpperCase('es')}${trimmed.slice(1).toLocaleLowerCase('es')}`;
+    return { key, label };
+  }
+
+  private buildCombinations(): Map<string, VariantCombination> {
+    const combinations = new Map<string, VariantCombination>();
+    for (const variant of this.activeVariants()) {
+      const size = this.normalizedLabel(variant.talla, 'talla');
+      const color = this.normalizedLabel(variant.color, 'color');
+      if (!size || !color) {
+        continue;
+      }
+
+      const key = this.combinationKey(size.key, color.key);
+      const existing = combinations.get(key);
+      if (existing) {
+        existing.variants.push(variant);
+      } else {
+        combinations.set(key, { key, size, color, variants: [variant] });
+      }
+    }
+    return combinations;
+  }
+
+  private combinationKey(sizeKey: string, colorKey: string): string {
+    return JSON.stringify([sizeKey, colorKey]);
+  }
+
+  private currentCombination(): VariantCombination | null {
+    const sizeKey = this.selectedSizeKey();
+    const colorKey = this.selectedColorKey();
+    if (sizeKey === null || colorKey === null) {
+      return null;
+    }
+    return this.combinations().get(this.combinationKey(sizeKey, colorKey)) ?? null;
+  }
+
+  private inventorySummary(variant: ProductVariant): InventorySummary {
+    const inventories = (variant.inventories ?? []).filter((inventory) => inventory.is_active);
+    if (inventories.length === 0) {
+      return { state: 'unconfigured', units: null };
+    }
+
+    let units = 0;
+    for (const inventory of inventories) {
+      if (!Number.isSafeInteger(inventory.stock) || inventory.stock < 0) {
+        return { state: 'inconsistent', units: null };
+      }
+      units += inventory.stock;
+      if (!Number.isSafeInteger(units)) {
+        return { state: 'inconsistent', units: null };
+      }
+    }
+    return units > 0 ? { state: 'available', units } : { state: 'out-of-stock', units: 0 };
+  }
+
+  private initializeVariantSelection(): void {
+    const uniqueCombinations = [...this.combinations().values()].filter(
+      (combination) => combination.variants.length === 1,
+    );
+    const available = uniqueCombinations.find(
+      (combination) => this.inventorySummary(combination.variants[0]).state === 'available',
+    );
+    const initial = available ?? uniqueCombinations[0];
+    if (initial) {
+      this.selectedSizeKey.set(initial.size.key);
+      this.selectedColorKey.set(initial.color.key);
     }
   }
 
@@ -151,30 +387,6 @@ export class ProductDetail {
 
   displayImageUrl(url: string, width: number): string {
     return optimizedCloudinaryUrl(url, width);
-  }
-
-  availability(): 'unknown' | 'available' | 'out-of-stock' {
-    const variants = this.product()?.variants ?? [];
-    if (variants.length === 0) {
-      return 'unknown';
-    }
-    const stocks = variants.flatMap((variant) => variant.inventories ?? []);
-    if (stocks.length === 0) {
-      return 'unknown';
-    }
-    return stocks.reduce((total, inventory) => total + (Number(inventory.stock) || 0), 0) > 0
-      ? 'available'
-      : 'out-of-stock';
-  }
-
-  stockForVariant(variant: {
-    inventories?: Array<{ stock: number; is_active: boolean }>;
-  }): number | null {
-    const inventories = variant.inventories ?? [];
-    if (inventories.length === 0) {
-      return null;
-    }
-    return inventories.reduce((total, inventory) => total + (Number(inventory.stock) || 0), 0);
   }
 
   private setSelectedIndex(index: number): void {

@@ -1,4 +1,5 @@
 import { Money, Status, Timestamps } from './api.model';
+import { ProductVariant } from './variant.model';
 
 export interface ProductImage {
   id: number;
@@ -23,6 +24,7 @@ export interface Product extends Timestamps {
   collection_ids?: number[];
   collections?: Array<{ id: number; nombre: string; is_active: boolean }>;
   images?: ProductImage[];
+  variants?: ProductVariant[];
   status: Status;
 }
 

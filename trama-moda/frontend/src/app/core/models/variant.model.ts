@@ -1,4 +1,5 @@
 import { Timestamps } from './api.model';
+import type { Inventory } from './inventory.model';
 
 /** Variante comercial de un producto. */
 export interface Variant extends Timestamps {
@@ -20,3 +21,12 @@ export interface VariantPayload {
   color?: string | null;
   sku?: string | null;
 }
+
+export type VariantInventory = Pick<Inventory, 'branchId' | 'stock' | 'is_active'>;
+
+export type ProductVariant = Pick<
+  Variant,
+  'id' | 'nombre' | 'descripcion' | 'product_id' | 'talla' | 'color' | 'sku' | 'is_active'
+> & {
+  inventories?: VariantInventory[];
+};
