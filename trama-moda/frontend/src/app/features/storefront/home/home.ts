@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { CurrencyPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, ViewChild, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { toNumber } from '../../../core/models/api.model';
@@ -24,8 +24,9 @@ interface CategoryCard {
   styleUrl: './home.css',
   host: { class: 'block' },
 })
-export class Home {
+export class Home implements AfterViewInit {
   private readonly api = inject(StorefrontApi);
+  @ViewChild('categoryTrack') categoryTrack?: ElementRef<HTMLDivElement>;
 
   readonly products = signal<Product[]>([]);
   readonly loading = signal(true);
@@ -37,6 +38,8 @@ export class Home {
   readonly featuredProduct = signal<Product | null>(null);
   readonly bestSellers = signal<Product[]>([]);
   readonly bestSellersConfirmed = signal(false);
+  readonly categoryCanPrev = signal(false);
+  readonly categoryCanNext = signal(false);
 
   // Recursos editoriales provisionales; pueden sustituirse por activos autorizados sin cambiar la lógica.
   readonly heroImage =
@@ -91,6 +94,27 @@ export class Home {
     });
   }
 
+  ngAfterViewInit(): void {
+    queueMicrotask(() => this.updateCategoryArrows());
+  }
+
+  scrollCategories(direction: -1 | 1): void {
+    const track = this.categoryTrack?.nativeElement;
+    if (!track) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.scrollBy({
+      left: direction * Math.max(220, track.clientWidth * 0.75),
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    });
+  }
+
+  updateCategoryArrows(): void {
+    const track = this.categoryTrack?.nativeElement;
+    if (!track) return;
+    this.categoryCanPrev.set(track.scrollLeft > 2);
+    this.categoryCanNext.set(track.scrollLeft + track.clientWidth < track.scrollWidth - 2);
+  }
+
   price(value: Product['precio']): number {
     return toNumber(value);
   }
@@ -138,6 +162,7 @@ export class Home {
         )
         .slice(0, 6);
       this.categories.set(cards);
+      queueMicrotask(() => this.updateCategoryArrows());
     }
   }
 

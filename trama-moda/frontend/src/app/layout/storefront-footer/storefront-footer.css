@@ -1,12 +1,78 @@
-.store-footer { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; padding: 64px 44px 28px; background: #171717; color: #fff; }
-.footer-brand p { max-width: 380px; margin: 18px 0 0; color: #bdbdbd; line-height: 1.7; }
-.footer-logo { color: #fff; text-decoration: none; font-size: 18px; font-weight: 800; letter-spacing: .16em; }
-.store-footer nav { display: flex; flex-direction: column; gap: 12px; }
-.store-footer nav h2 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #aaa; }
-.store-footer nav a { color: #fff; text-decoration: none; font-size: 14px; }
-.store-footer nav a:hover { text-decoration: underline; }
-.copyright { grid-column: 1 / -1; margin: 28px 0 0; padding-top: 20px; border-top: 1px solid #333; color: #999; font-size: 12px; }
-@media (max-width: 640px) {
-  .store-footer { grid-template-columns: 1fr 1fr; gap: 36px 24px; padding: 48px 20px 24px; }
-  .footer-brand { grid-column: 1 / -1; }
+:host {
+  display: block;
+}
+.store-footer {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(2, minmax(140px, 0.75fr)) 1fr 1fr;
+  gap: 28px;
+  align-items: start;
+  padding: 44px 44px 18px;
+  background: #171717;
+  color: #fff;
+}
+.footer-brand p {
+  margin: 10px 0 0;
+  color: #bdbdbd;
+  font-size: 13px;
+}
+.footer-logo {
+  color: #fff;
+  text-decoration: none;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.store-footer nav,
+.footer-social {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.store-footer h2 {
+  margin: 0 0 3px;
+  color: #aaa;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.store-footer nav a,
+.footer-social a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+}
+.footer-social a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.store-footer a:hover {
+  text-decoration: underline;
+}
+.footer-payments p {
+  margin: 4px 0 0;
+  color: #aaa;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.copyright {
+  grid-column: 1/-1;
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid #333;
+  color: #999;
+  font-size: 11px;
+}
+@media (max-width: 760px) {
+  .store-footer {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 20px;
+    padding: 40px 20px 18px;
+  }
+  .footer-brand {
+    grid-column: 1/-1;
+  }
+  .copyright {
+    margin-top: 8px;
+  }
 }

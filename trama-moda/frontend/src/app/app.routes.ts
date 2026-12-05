@@ -22,9 +22,7 @@ export const routes: Routes = [
       {
         path: 'catalogo',
         loadComponent: () =>
-          import('./features/storefront/catalog/catalog').then(
-            (module) => module.Catalog,
-          ),
+          import('./features/storefront/catalog/catalog').then((module) => module.Catalog),
       },
       {
         path: 'catalogo/:id',
@@ -32,6 +30,30 @@ export const routes: Routes = [
           import('./features/storefront/catalog/product-detail/product-detail').then(
             (module) => module.ProductDetail,
           ),
+      },
+      {
+        path: 'terminos',
+        loadComponent: () =>
+          import('./features/storefront/information/storefront-information').then(
+            (module) => module.StorefrontInformation,
+          ),
+        data: { title: 'Términos y condiciones' },
+      },
+      {
+        path: 'cambios-devoluciones',
+        loadComponent: () =>
+          import('./features/storefront/information/storefront-information').then(
+            (module) => module.StorefrontInformation,
+          ),
+        data: { title: 'Cambios y devoluciones' },
+      },
+      {
+        path: 'privacidad',
+        loadComponent: () =>
+          import('./features/storefront/information/storefront-information').then(
+            (module) => module.StorefrontInformation,
+          ),
+        data: { title: 'Política de privacidad' },
       },
     ],
   },
