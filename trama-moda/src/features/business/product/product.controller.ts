@@ -8,12 +8,13 @@ import { Collection } from "../catalog/collection.model";
 import { ProductImage } from "./product-image.model";
 import { ProductCollection } from "../catalog/product-collection.model";
 import { Branch } from "../branch/branch.model";
+import { QueryTypes } from "sequelize";
+import { sequelize } from "../../../database/db";
 
 type ProductRequestBody = Record<string, unknown>;
 
 type RelationValidation =
-  | { valid: true; value: number | null }
-  | { valid: false; message: string };
+  { valid: true; value: number | null } | { valid: false; message: string };
 
 function isRequestBody(value: unknown): value is ProductRequestBody {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -41,6 +42,64 @@ function paramId(req: Request): number {
 }
 
 export class ProductController {
+  public async getBestSellers(_req: Request, res: Response): Promise<void> {
+    try {
+      const ranking = await sequelize.query<{
+        product_id: number;
+        sold_quantity: number;
+      }>(
+        `SELECT sd.product_id AS product_id,
+                SUM(sd.cantidad) AS sold_quantity
+         FROM sale_details sd
+         INNER JOIN sales s ON s.id = sd.sale_id
+         WHERE sd.status = 'active'
+           AND s.status = 'active'
+           AND sd.cantidad > 0
+         GROUP BY sd.product_id
+         ORDER BY sold_quantity DESC, sd.product_id ASC
+         LIMIT 6`,
+        { type: QueryTypes.SELECT },
+      );
+
+      const ids = ranking
+        .map((row) => Number(row.product_id))
+        .filter((id) => Number.isInteger(id) && id > 0);
+      if (ids.length === 0) {
+        res.status(200).json({ products: [] });
+        return;
+      }
+
+      const products = await Product.findAll({
+        where: { id: ids, status: "active" },
+        include: [
+          {
+            model: ProductImage,
+            as: "images",
+            attributes: [
+              "id",
+              "secure_url",
+              "alt_text",
+              "sort_order",
+              "is_primary",
+            ],
+            required: false,
+          },
+        ],
+      });
+      const byId = new Map(products.map((product) => [product.id, product]));
+      const ordered = ids
+        .map((id) => byId.get(id))
+        .filter((product): product is Product => product !== undefined);
+      res.status(200).json({ products: ordered });
+    } catch (error) {
+      res
+        .status(500)
+        .json({
+          error: "No fue posible obtener las prendas destacadas por ventas.",
+        });
+    }
+  }
+
   private async validateActiveRelation(
     field: "category_id" | "supplier_id",
     value: unknown,
@@ -93,14 +152,22 @@ export class ProductController {
           {
             model: ProductImage,
             as: "images",
-            attributes: ["id", "secure_url", "alt_text", "sort_order", "is_primary"],
+            attributes: [
+              "id",
+              "secure_url",
+              "alt_text",
+              "sort_order",
+              "is_primary",
+            ],
             required: false,
           },
         ],
       });
       res.status(200).json({ products });
     } catch (error) {
-      res.status(500).json({ error: "Error fetching products", detail: String(error) });
+      res
+        .status(500)
+        .json({ error: "Error fetching products", detail: String(error) });
     }
   }
 
@@ -126,13 +193,27 @@ export class ProductController {
           {
             model: ProductImage,
             as: "images",
-            attributes: ["id", "secure_url", "alt_text", "sort_order", "is_primary"],
+            attributes: [
+              "id",
+              "secure_url",
+              "alt_text",
+              "sort_order",
+              "is_primary",
+            ],
             required: false,
           },
           {
             model: Variant,
             as: "variants",
-            attributes: ["id", "nombre", "descripcion", "talla", "color", "sku", "is_active"],
+            attributes: [
+              "id",
+              "nombre",
+              "descripcion",
+              "talla",
+              "color",
+              "sku",
+              "is_active",
+            ],
             where: { is_active: true },
             required: false,
             include: [
@@ -162,38 +243,54 @@ export class ProductController {
       }
       res.status(200).json({ product });
     } catch (error) {
-      res.status(500).json({ error: "Error fetching product", detail: String(error) });
+      res
+        .status(500)
+        .json({ error: "Error fetching product", detail: String(error) });
     }
   }
 
   public async create(req: Request, res: Response) {
     try {
       if (!isRequestBody(req.body)) {
-        res.status(400).json({ error: "El cuerpo de la solicitud debe ser un objeto." });
+        res
+          .status(400)
+          .json({ error: "El cuerpo de la solicitud debe ser un objeto." });
         return;
       }
 
       const body = req.body;
       if (typeof body.nombre !== "string" || body.nombre.trim() === "") {
-        res.status(400).json({ error: "El nombre del producto es obligatorio." });
+        res
+          .status(400)
+          .json({ error: "El nombre del producto es obligatorio." });
         return;
       }
 
       const precio = parseNumber(body.precio);
       if (precio === null || precio <= 0) {
-        res.status(400).json({ error: "El precio debe ser un número válido mayor que cero." });
+        res
+          .status(400)
+          .json({
+            error: "El precio debe ser un número válido mayor que cero.",
+          });
         return;
       }
 
       const stock = hasOwn(body, "stock") ? parseNumber(body.stock) : 0;
       if (stock === null || !Number.isInteger(stock) || stock < 0) {
-        res.status(400).json({ error: "El stock debe ser un número entero mayor o igual a cero." });
+        res
+          .status(400)
+          .json({
+            error: "El stock debe ser un número entero mayor o igual a cero.",
+          });
         return;
       }
 
       const descripcion = body.descripcion ?? null;
       if (descripcion !== null && typeof descripcion !== "string") {
-        res.status(400).json({ error: "La descripción debe ser texto o null." });
+        res
+          .status(400)
+          .json({ error: "La descripción debe ser texto o null." });
         return;
       }
 
@@ -216,9 +313,7 @@ export class ProductController {
       }
 
       const commercialGender =
-        body.commercial_gender === undefined
-          ? null
-          : body.commercial_gender;
+        body.commercial_gender === undefined ? null : body.commercial_gender;
       if (
         commercialGender !== null &&
         commercialGender !== "hombre" &&
@@ -256,15 +351,18 @@ export class ProductController {
           where: { id: collectionIds, is_active: true },
         });
         await ProductCollection.bulkCreate(
-          collections.map((collection) =>
-            ({ product_id: product.id, collection_id: collection.id }),
-          ),
+          collections.map((collection) => ({
+            product_id: product.id,
+            collection_id: collection.id,
+          })),
           { ignoreDuplicates: true },
         );
       }
       res.status(201).json({ product });
     } catch (error) {
-      res.status(500).json({ error: "Error creating product", detail: String(error) });
+      res
+        .status(500)
+        .json({ error: "Error creating product", detail: String(error) });
     }
   }
 
@@ -278,7 +376,9 @@ export class ProductController {
       }
 
       if (!isRequestBody(req.body)) {
-        res.status(400).json({ error: "El cuerpo de la solicitud debe ser un objeto." });
+        res
+          .status(400)
+          .json({ error: "El cuerpo de la solicitud debe ser un objeto." });
         return;
       }
 
@@ -287,7 +387,9 @@ export class ProductController {
 
       if (hasOwn(body, "nombre")) {
         if (typeof body.nombre !== "string" || body.nombre.trim() === "") {
-          res.status(400).json({ error: "El nombre del producto no puede estar vacío." });
+          res
+            .status(400)
+            .json({ error: "El nombre del producto no puede estar vacío." });
           return;
         }
         updates.nombre = body.nombre.trim();
@@ -296,7 +398,11 @@ export class ProductController {
       if (hasOwn(body, "precio")) {
         const precio = parseNumber(body.precio);
         if (precio === null || precio <= 0) {
-          res.status(400).json({ error: "El precio debe ser un número válido mayor que cero." });
+          res
+            .status(400)
+            .json({
+              error: "El precio debe ser un número válido mayor que cero.",
+            });
           return;
         }
         updates.precio = precio;
@@ -305,7 +411,11 @@ export class ProductController {
       if (hasOwn(body, "stock")) {
         const stock = parseNumber(body.stock);
         if (stock === null || !Number.isInteger(stock) || stock < 0) {
-          res.status(400).json({ error: "El stock debe ser un número entero mayor o igual a cero." });
+          res
+            .status(400)
+            .json({
+              error: "El stock debe ser un número entero mayor o igual a cero.",
+            });
           return;
         }
         updates.stock = stock;
@@ -313,7 +423,9 @@ export class ProductController {
 
       if (hasOwn(body, "descripcion")) {
         if (body.descripcion !== null && typeof body.descripcion !== "string") {
-          res.status(400).json({ error: "La descripción debe ser texto o null." });
+          res
+            .status(400)
+            .json({ error: "La descripción debe ser texto o null." });
           return;
         }
         updates.descripcion = body.descripcion;
@@ -375,15 +487,20 @@ export class ProductController {
           where: { id: collectionIds, is_active: true },
         });
         await ProductCollection.bulkCreate(
-          collections.map((collection) =>
-            ({ product_id: id, collection_id: collection.id }),
-          ),
+          collections.map((collection) => ({
+            product_id: id,
+            collection_id: collection.id,
+          })),
           { ignoreDuplicates: true },
         );
       }
-      res.status(200).json({ message: "Product updated successfully", product });
+      res
+        .status(200)
+        .json({ message: "Product updated successfully", product });
     } catch (error) {
-      res.status(500).json({ error: "Error updating product", detail: String(error) });
+      res
+        .status(500)
+        .json({ error: "Error updating product", detail: String(error) });
     }
   }
 
@@ -398,7 +515,9 @@ export class ProductController {
       await product.update({ status: "inactive" });
       res.status(200).json({ message: "Product deactivated", product });
     } catch (error) {
-      res.status(500).json({ error: "Error deactivating product", detail: String(error) });
+      res
+        .status(500)
+        .json({ error: "Error deactivating product", detail: String(error) });
     }
   }
 }

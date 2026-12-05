@@ -70,6 +70,10 @@ export class ProductRoutes {
   public productController: ProductController = new ProductController();
 
   public routes(app: Application): void {
+    app
+      .route("/api/storefront/mas-vendidos")
+      .get(this.productController.getBestSellers.bind(this.productController));
+
     /**
      * @openapi
      * /api/productos:
@@ -96,7 +100,11 @@ export class ProductRoutes {
     app
       .route("/api/productos")
       .get(this.productController.getAll.bind(this.productController))
-      .post(verifyToken, checkRole(["ADMINISTRADOR", "VENDEDOR"]), this.productController.create.bind(this.productController));
+      .post(
+        verifyToken,
+        checkRole(["ADMINISTRADOR", "VENDEDOR"]),
+        this.productController.create.bind(this.productController),
+      );
 
     /**
      * @openapi
@@ -138,8 +146,16 @@ export class ProductRoutes {
     app
       .route("/api/productos/:id")
       .get(this.productController.getOne.bind(this.productController))
-      .put(verifyToken, checkRole(["ADMINISTRADOR", "VENDEDOR"]), this.productController.update.bind(this.productController))
-      .delete(verifyToken, checkRole(["ADMINISTRADOR"]), this.productController.deleteLogical.bind(this.productController));
+      .put(
+        verifyToken,
+        checkRole(["ADMINISTRADOR", "VENDEDOR"]),
+        this.productController.update.bind(this.productController),
+      )
+      .delete(
+        verifyToken,
+        checkRole(["ADMINISTRADOR"]),
+        this.productController.deleteLogical.bind(this.productController),
+      );
 
     /**
      * @openapi
@@ -159,7 +175,15 @@ export class ProductRoutes {
      */
     app
       .route("/api/productos/:id/deactivate")
-      .delete(verifyToken, checkRole(["ADMINISTRADOR"]), this.productController.deleteLogical.bind(this.productController))
-      .patch(verifyToken, checkRole(["ADMINISTRADOR"]), this.productController.deleteLogical.bind(this.productController));
+      .delete(
+        verifyToken,
+        checkRole(["ADMINISTRADOR"]),
+        this.productController.deleteLogical.bind(this.productController),
+      )
+      .patch(
+        verifyToken,
+        checkRole(["ADMINISTRADOR"]),
+        this.productController.deleteLogical.bind(this.productController),
+      );
   }
 }

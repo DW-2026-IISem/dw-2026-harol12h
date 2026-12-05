@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { CurrencyPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ParamMap } from '@angular/router';
 
 import { toNumber } from '../../../core/models/api.model';
 import { Product } from '../../../core/models/product.model';
@@ -44,23 +45,11 @@ export class Catalog {
   readonly sort = signal<'recent' | 'price-asc' | 'price-desc' | 'name'>('recent');
 
   constructor() {
-    this.search.set(this.route.snapshot.queryParamMap.get('q') ?? '');
-    const category = Number(this.route.snapshot.queryParamMap.get('categoria'));
-    this.categoryId.set(Number.isInteger(category) && category > 0 ? category : null);
-    const collection = Number(this.route.snapshot.queryParamMap.get('coleccion'));
-    this.collectionId.set(Number.isInteger(collection) && collection > 0 ? collection : null);
-    const gender = this.route.snapshot.queryParamMap.get('genero');
-    if (gender === 'hombre' || gender === 'mujer' || gender === 'unisex') {
-      this.gender.set(gender);
-    }
-    const min = Number(this.route.snapshot.queryParamMap.get('min'));
-    const max = Number(this.route.snapshot.queryParamMap.get('max'));
-    this.minPrice.set(Number.isFinite(min) && min > 0 ? min : null);
-    this.maxPrice.set(Number.isFinite(max) && max > 0 ? max : null);
-    const sort = this.route.snapshot.queryParamMap.get('orden');
-    if (sort === 'price-asc' || sort === 'price-desc' || sort === 'name' || sort === 'recent') {
-      this.sort.set(sort);
-    }
+    this.syncQueryParams();
+    this.route.queryParamMap.subscribe((params) => {
+      this.syncQueryParams(params);
+      this.applyFilters(false);
+    });
 
     this.categoryApi.list().subscribe({
       next: (categories) =>
@@ -161,7 +150,27 @@ export class Catalog {
     this.applyFilters();
   }
 
-  private applyFilters(): void {
+  private syncQueryParams(params: ParamMap = this.route.snapshot.queryParamMap): void {
+    this.search.set(params.get('q')?.trim() ?? '');
+    const category = Number(params.get('categoria'));
+    this.categoryId.set(Number.isInteger(category) && category > 0 ? category : null);
+    const collection = Number(params.get('coleccion'));
+    this.collectionId.set(Number.isInteger(collection) && collection > 0 ? collection : null);
+    const gender = params.get('genero');
+    this.gender.set(
+      gender === 'hombre' || gender === 'mujer' || gender === 'unisex' ? gender : null,
+    );
+    const min = Number(params.get('min'));
+    const max = Number(params.get('max'));
+    this.minPrice.set(Number.isFinite(min) && min > 0 ? min : null);
+    this.maxPrice.set(Number.isFinite(max) && max > 0 ? max : null);
+    const sort = params.get('orden');
+    this.sort.set(
+      sort === 'price-asc' || sort === 'price-desc' || sort === 'name' ? sort : 'recent',
+    );
+  }
+
+  private applyFilters(updateUrl = true): void {
     const term = this.search().trim().toLocaleLowerCase();
     let filtered = this.allProducts.filter((product) => {
       const matchesSearch =
@@ -198,18 +207,20 @@ export class Catalog {
     }
 
     this.products.set(filtered);
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: {
-        q: this.search().trim() || null,
-        categoria: this.categoryId(),
-        coleccion: this.collectionId(),
-        genero: this.gender(),
-        min: this.minPrice(),
-        max: this.maxPrice(),
-        orden: this.sort() === 'recent' ? null : this.sort(),
-      },
-      replaceUrl: true,
-    });
+    if (updateUrl) {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: {
+          q: this.search().trim() || null,
+          categoria: this.categoryId(),
+          coleccion: this.collectionId(),
+          genero: this.gender(),
+          min: this.minPrice(),
+          max: this.maxPrice(),
+          orden: this.sort() === 'recent' ? null : this.sort(),
+        },
+        replaceUrl: true,
+      });
+    }
   }
 }

@@ -1,4 +1,4 @@
-<footer class="store-footer">
+<footer class="store-footer" id="nosotros">
   <div class="footer-brand">
     <a routerLink="/" class="footer-logo">TRAMAMODA</a>
     <p>Piezas actuales y versátiles para expresar tu manera de estar en el mundo.</p>
@@ -6,8 +6,9 @@
   <nav aria-label="Enlaces de tienda">
     <h2>Explorar</h2>
     <a routerLink="/catalogo">Catálogo</a>
-    <a routerLink="/catalogo">Hombre</a>
-    <a routerLink="/catalogo">Mujer</a>
+    <a [routerLink]="['/catalogo']" [queryParams]="{ genero: 'hombre' }">Hombre</a>
+    <a [routerLink]="['/catalogo']" [queryParams]="{ genero: 'mujer' }">Mujer</a>
+    <a [routerLink]="['/catalogo']" [queryParams]="{ coleccion: null }">Colecciones</a>
   </nav>
   <nav aria-label="Información">
     <h2>TramaModa</h2>

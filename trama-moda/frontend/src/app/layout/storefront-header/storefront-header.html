@@ -14,18 +14,48 @@
     <i [class]="menuOpen() ? 'pi pi-times' : 'pi pi-bars'" aria-hidden="true"></i>
   </button>
 
-  <nav id="store-navigation" class="store-navigation" [class.open]="menuOpen()" aria-label="Navegación principal">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">Inicio</a>
-    <a routerLink="/catalogo" (click)="closeMenu()">Hombre</a>
-    <a routerLink="/catalogo" (click)="closeMenu()">Mujer</a>
-    <a routerLink="/catalogo" (click)="closeMenu()">Colecciones</a>
-    <a href="#nosotros" (click)="closeMenu()">Nosotros</a>
+  <nav
+    id="store-navigation"
+    class="store-navigation"
+    [class.open]="menuOpen()"
+    aria-label="Navegación principal"
+  >
+    <a [routerLink]="['/catalogo']" [queryParams]="{ genero: 'hombre' }" (click)="closeMenu()"
+      >Hombre</a
+    >
+    <a [routerLink]="['/catalogo']" [queryParams]="{ genero: 'mujer' }" (click)="closeMenu()"
+      >Mujer</a
+    >
+    <details class="collection-menu">
+      <summary>Colecciones</summary>
+      <div>
+        @if (collections().length) {
+          @for (collection of collections(); track collection.id) {
+            <a
+              [routerLink]="['/catalogo']"
+              [queryParams]="{ coleccion: collection.id }"
+              (click)="closeMenu()"
+            >
+              {{ collection.nombre }}
+            </a>
+          }
+        } @else {
+          <span>Sin colecciones disponibles</span>
+        }
+      </div>
+    </details>
+    <a routerLink="/" fragment="nosotros" (click)="closeMenu()">Nosotros</a>
   </nav>
 
   <div class="store-actions" aria-label="Acciones de la tienda">
-    <a routerLink="/catalogo" aria-label="Buscar productos" title="Buscar productos">
+    <button
+      type="button"
+      aria-label="Buscar productos"
+      title="Buscar productos"
+      (click)="toggleSearch()"
+    >
       <i class="pi pi-search" aria-hidden="true"></i>
-    </a>
+    </button>
     <a routerLink="/login" aria-label="Acceder a la cuenta" title="Acceder a la cuenta">
       <i class="pi pi-user" aria-hidden="true"></i>
     </a>
@@ -33,4 +63,26 @@
       <i class="pi pi-shopping-bag" aria-hidden="true"></i>
     </button>
   </div>
+
+  @if (searchOpen()) {
+    <form class="store-search" role="search" (submit)="submitSearch(); $event.preventDefault()">
+      <label for="store-search-input" class="sr-only">Buscar productos</label>
+      <input
+        id="store-search-input"
+        type="search"
+        [value]="searchTerm()"
+        (input)="searchTerm.set($any($event.target).value)"
+        placeholder="Buscar prendas..."
+        autocomplete="off"
+      />
+      @if (searchTerm()) {
+        <button type="button" (click)="clearSearch()" aria-label="Limpiar búsqueda">
+          <i class="pi pi-times" aria-hidden="true"></i>
+        </button>
+      }
+      <button type="submit" aria-label="Enviar búsqueda">
+        <i class="pi pi-arrow-right" aria-hidden="true"></i>
+      </button>
+    </form>
+  }
 </header>
