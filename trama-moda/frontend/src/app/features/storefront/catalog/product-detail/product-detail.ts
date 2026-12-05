@@ -8,6 +8,7 @@ import { ProductVariant } from '../../../../core/models/variant.model';
 import { StorefrontApi } from '../../services/storefront-api';
 import { ProductImage } from '../../../../core/models/product.model';
 import { optimizedCloudinaryUrl } from '../../../../core/utils/cloudinary-image';
+import { CartService } from '../../cart/cart.service';
 
 type VariantAttribute = 'talla' | 'color';
 type SelectionState =
@@ -66,6 +67,9 @@ const COLOR_SWATCHES: Readonly<Record<string, string>> = {
 export class ProductDetail {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(StorefrontApi);
+  readonly cart = inject(CartService);
+  readonly cartQuantity = signal(1);
+  readonly cartMessage = signal('');
 
   readonly product = signal<
     | (Product & {
@@ -241,6 +245,65 @@ export class ProductDetail {
       case 'inconsistent':
         return 'No se puede confirmar la disponibilidad por datos de inventario inconsistentes.';
     }
+  }
+
+  cartMaximum(): number {
+    const units = this.availability()?.units;
+    return units !== null && units !== undefined ? Math.min(units, 99) : 1;
+  }
+
+  canAddToCart(): boolean {
+    const variant = this.selectedVariant();
+    const units = this.availability()?.units;
+    return (
+      this.product()?.status === 'active' &&
+      !!variant &&
+      variant.is_active &&
+      this.selectionState() === 'available' &&
+      units !== null &&
+      units !== undefined &&
+      units > 0 &&
+      this.cartQuantity() >= 1 &&
+      this.cartQuantity() <= units
+    );
+  }
+
+  increaseCartQuantity(): void {
+    if (this.cartQuantity() < this.cartMaximum()) {
+      this.cartQuantity.update((quantity) => quantity + 1);
+      this.cartMessage.set('');
+    }
+  }
+
+  decreaseCartQuantity(): void {
+    if (this.cartQuantity() > 1) {
+      this.cartQuantity.update((quantity) => quantity - 1);
+      this.cartMessage.set('');
+    }
+  }
+
+  addToCart(): void {
+    const product = this.product();
+    const variant = this.selectedVariant();
+    const units = this.availability()?.units;
+    if (!product || !variant || units === null || units === undefined || !this.canAddToCart()) {
+      this.cartMessage.set('Selecciona una combinación disponible antes de agregarla.');
+      return;
+    }
+    const current = this.cart
+      .items()
+      .find((item) => item.productId === product.id && item.variantId === variant.id);
+    const stockAvailable = units - (current?.quantity ?? 0);
+    if (stockAvailable < this.cartQuantity()) {
+      this.cartMessage.set(
+        stockAvailable > 0
+          ? `Solo puedes agregar ${stockAvailable} unidad(es) adicionales.`
+          : 'Ya agregaste todas las unidades disponibles de esta variante.',
+      );
+      return;
+    }
+    const result = this.cart.add(product.id, variant.id, this.cartQuantity(), units);
+    this.cartMessage.set(result.message);
   }
 
   private variantOptions(attribute: VariantAttribute): VariantOption[] {

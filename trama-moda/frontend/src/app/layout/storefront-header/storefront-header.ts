@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Collection } from '../../core/models/collection.model';
 import { StorefrontApi } from '../../features/storefront/services/storefront-api';
+import { CartService } from '../../features/storefront/cart/cart.service';
 
 @Component({
   selector: 'app-storefront-header',
@@ -18,6 +19,7 @@ export class StorefrontHeader {
   readonly collections = signal<Collection[]>([]);
   private readonly router = inject(Router);
   private readonly api = inject(StorefrontApi);
+  readonly cart = inject(CartService);
 
   constructor() {
     this.api.collections().subscribe({

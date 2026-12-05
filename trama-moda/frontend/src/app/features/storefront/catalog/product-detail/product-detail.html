@@ -251,6 +251,38 @@
           }
         </div>
       }
+      <div class="cart-controls">
+        <div class="cart-quantity" aria-label="Cantidad a agregar">
+          <button
+            type="button"
+            (click)="decreaseCartQuantity()"
+            [disabled]="cartQuantity() <= 1"
+            aria-label="Reducir cantidad"
+          >
+            <i class="pi pi-minus" aria-hidden="true"></i>
+          </button>
+          <span aria-live="polite">{{ cartQuantity() }}</span>
+          <button
+            type="button"
+            (click)="increaseCartQuantity()"
+            [disabled]="cartQuantity() >= cartMaximum()"
+            aria-label="Aumentar cantidad"
+          >
+            <i class="pi pi-plus" aria-hidden="true"></i>
+          </button>
+        </div>
+        <button
+          type="button"
+          class="add-cart-button"
+          [disabled]="!canAddToCart()"
+          (click)="addToCart()"
+        >
+          AGREGAR AL CARRITO
+        </button>
+      </div>
+      @if (cartMessage()) {
+        <p class="cart-message" role="status" aria-live="polite">{{ cartMessage() }}</p>
+      }
       <p class="availability">La compra en línea todavía no está disponible.</p>
       <a routerLink="/catalogo" class="back-link">Volver al catálogo</a>
     </div>

@@ -138,6 +138,23 @@
   opacity: 0.42;
   cursor: not-allowed;
 }
+.cart-action {
+  position: relative;
+}
+.cart-count {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  min-width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #171717;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1;
+}
 .menu-toggle {
   display: none;
 }

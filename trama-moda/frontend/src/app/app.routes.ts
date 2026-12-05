@@ -32,6 +32,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'carrito',
+        loadComponent: () =>
+          import('./features/storefront/cart/cart').then((module) => module.Cart),
+      },
+      {
         path: 'terminos',
         loadComponent: () =>
           import('./features/storefront/information/storefront-information').then(

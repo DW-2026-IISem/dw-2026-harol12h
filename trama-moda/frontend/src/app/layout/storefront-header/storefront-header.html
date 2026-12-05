@@ -59,9 +59,20 @@
     <a routerLink="/login" aria-label="Acceder a la cuenta" title="Acceder a la cuenta">
       <i class="pi pi-user" aria-hidden="true"></i>
     </a>
-    <button type="button" aria-label="Carrito no disponible" title="Carrito próximo" disabled>
+    <a
+      routerLink="/carrito"
+      aria-label="Abrir carrito"
+      title="Carrito"
+      class="cart-action"
+      (click)="closeMenu()"
+    >
       <i class="pi pi-shopping-bag" aria-hidden="true"></i>
-    </button>
+      @if (cart.itemCount() > 0) {
+        <span class="cart-count" aria-label="{{ cart.itemCount() }} unidades en el carrito">
+          {{ cart.itemCount() }}
+        </span>
+      }
+    </a>
   </div>
 
   @if (searchOpen()) {

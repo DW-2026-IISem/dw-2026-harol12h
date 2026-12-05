@@ -1,0 +1,107 @@
+<section class="cart-page">
+  <header class="cart-heading">
+    <p class="eyebrow">Tu selección</p>
+    <h1>Carrito</h1>
+  </header>
+
+  @if (cart.storageWarning()) {
+    <p class="cart-notice" role="status">{{ cart.storageWarning() }}</p>
+  }
+
+  @if (cart.validating()) {
+    <p class="cart-state" role="status">Comprobando disponibilidad...</p>
+  } @else if (cart.lineCount() === 0) {
+    <div class="cart-empty">
+      <i class="pi pi-shopping-bag" aria-hidden="true"></i>
+      <h2>Tu carrito está vacío.</h2>
+      <p>Explora nuestras colecciones y encuentra una prenda que refleje tu estilo.</p>
+      <a routerLink="/catalogo" class="cart-primary">EXPLORAR CATÁLOGO</a>
+    </div>
+  } @else {
+    <div class="cart-layout">
+      <div class="cart-lines" aria-label="Productos en el carrito">
+        @for (item of cart.displayItems(); track item.productId + ':' + item.variantId) {
+          <article class="cart-line">
+            @if (item.imageUrl) {
+              <img [src]="item.imageUrl" [alt]="item.productName" loading="lazy" />
+            } @else {
+              <div
+                class="cart-placeholder"
+                role="img"
+                [attr.aria-label]="'Imagen no disponible para ' + item.productName"
+              >
+                <i class="pi pi-image" aria-hidden="true"></i>
+              </div>
+            }
+            <div class="line-copy">
+              <h2>{{ item.productName }}</h2>
+              @if (item.size) {
+                <p>Talla: {{ item.size }}</p>
+              }
+              @if (item.color) {
+                <p>Color: {{ item.color }}</p>
+              }
+              <p class="unit-price">
+                {{ item.unitPrice | currency: 'COP' : 'symbol-narrow' : '1.0-0' }} c/u
+              </p>
+              @if (item.warning) {
+                <p class="line-warning" role="status">{{ item.warning }}</p>
+              }
+              <div class="quantity-control" aria-label="Cantidad">
+                <button
+                  type="button"
+                  (click)="decrease(item)"
+                  [disabled]="item.quantity <= 1"
+                  aria-label="Reducir cantidad"
+                >
+                  <i class="pi pi-minus" aria-hidden="true"></i>
+                </button>
+                <span aria-live="polite">{{ item.quantity }}</span>
+                <button
+                  type="button"
+                  (click)="increase(item)"
+                  [disabled]="item.availableStock === null || item.quantity >= item.availableStock"
+                  aria-label="Aumentar cantidad"
+                >
+                  <i class="pi pi-plus" aria-hidden="true"></i>
+                </button>
+              </div>
+              <button
+                type="button"
+                class="remove-line"
+                (click)="cart.remove(item.productId, item.variantId)"
+              >
+                Eliminar
+              </button>
+            </div>
+            <p class="line-subtotal">
+              {{ item.unitPrice * item.quantity | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+            </p>
+          </article>
+        }
+      </div>
+
+      <aside class="cart-summary" aria-label="Resumen del carrito">
+        <h2>Resumen</h2>
+        <div class="summary-row">
+          <span>Prendas</span>
+          <strong>{{ cart.itemCount() }}</strong>
+        </div>
+        <div class="summary-total">
+          <span>Subtotal</span>
+          <strong>{{ cart.subtotal() | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong>
+        </div>
+        <p class="summary-note">El subtotal incluye únicamente prendas disponibles.</p>
+        <button
+          type="button"
+          class="finish-button"
+          [disabled]="!canContinue()"
+          title="La compra en línea estará disponible en una fase posterior"
+        >
+          FINALIZAR COMPRA
+        </button>
+        <a routerLink="/catalogo" class="continue-link">CONTINUAR EXPLORANDO</a>
+      </aside>
+    </div>
+  }
+</section>
