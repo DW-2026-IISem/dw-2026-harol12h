@@ -1,0 +1,62 @@
+<main class="customer-auth-page">
+  <section class="customer-auth-card" aria-labelledby="register-title">
+    <a class="brand" routerLink="/">TRAMAMODA</a>
+    <p class="eyebrow">Tu espacio personal</p>
+    <h1 id="register-title">Crear cuenta</h1>
+    <p class="intro">Regístrate para disfrutar de una experiencia más personal.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label for="register-name">Nombre completo</label>
+      <input id="register-name" type="text" autocomplete="name" formControlName="name" />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <small>Escribe tu nombre completo.</small>
+      }
+
+      <label for="register-email">Correo electrónico</label>
+      <input id="register-email" type="email" autocomplete="email" formControlName="email" />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <small>Ingresa un correo válido.</small>
+      }
+
+      <label for="register-password">Contraseña</label>
+      <input
+        id="register-password"
+        type="password"
+        autocomplete="new-password"
+        formControlName="password"
+      />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <small>Usa una frase de al menos 12 caracteres y no más de 72 bytes UTF-8.</small>
+      }
+
+      <label for="register-confirmation">Confirmar contraseña</label>
+      <input
+        id="register-confirmation"
+        type="password"
+        autocomplete="new-password"
+        formControlName="confirmation"
+      />
+      @if (form.controls.confirmation.touched && form.hasError('passwordMismatch')) {
+        <small>Las contraseñas no coinciden.</small>
+      }
+
+      <label class="terms">
+        <input type="checkbox" formControlName="termsAccepted" />
+        <span>Acepto los <a routerLink="/terminos" target="_blank" rel="noopener">términos y condiciones</a>.</span>
+      </label>
+      @if (form.controls.termsAccepted.touched && form.controls.termsAccepted.invalid) {
+        <small>Debes aceptar los términos y condiciones.</small>
+      }
+
+      @if (errorMessage()) {
+        <p class="notice error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <button class="primary-button" type="submit" [disabled]="loading()">
+        {{ loading() ? 'Creando cuenta…' : 'Crear cuenta' }}
+      </button>
+    </form>
+
+    <p class="switch-link">¿Ya tienes una cuenta? <a routerLink="/iniciar-sesion">Inicia sesión</a></p>
+  </section>
+</main>

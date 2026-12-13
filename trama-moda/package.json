@@ -6,6 +6,7 @@
   "scripts": {
     "build": "tsc",
     "test:images": "node --test -r ts-node/register src/features/business/product/images/product-image.validation.test.ts",
+    "test:customer-auth": "node --test -r ts-node/register src/features/customer-auth/customer-auth.security.test.ts src/features/customer-auth/customer-email.service.test.ts src/features/customer-auth/customer-auth.service.test.ts src/features/customer-auth/customer-auth.controller.test.ts",
     "dev": "nodemon --watch src --ext ts --exec ts-node -- src/server.ts",
     "init-admin": "ts-node src/database/init-admin.ts",
     "seed:auth-test": "ts-node src/database/seeders/auth-test.seeder.ts",
@@ -14,6 +15,8 @@
     "db:migrate:sale-detail-inventory": "ts-node src/database/migrations/20261030-add-sale-detail-inventory.ts",
     "db:migrate:sale-detail-status": "ts-node src/database/migrations/20261031-add-sale-detail-status.ts",
     "db:migrate:commercial-catalog": "ts-node src/database/migrations/20261202-add-commercial-catalog.ts",
+    "db:migrate:customer-auth": "ts-node src/database/migrations/20261210-add-customer-auth.ts",
+    "db:migrate:customer-terms": "ts-node src/database/migrations/20261205-add-customer-terms.ts",
     "seed": "ts-node src/database/seed.ts"
   },
   "keywords": [],
@@ -30,6 +33,8 @@
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
     "mysql2": "^3.24.4",
+    "nodemailer": "^10.6.7",
+    "resend": "^6.42.0",
     "sequelize": "^6.37.8",
     "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1"
@@ -43,6 +48,7 @@
     "@types/morgan": "^1.9.10",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.3",
+    "@types/nodemailer": "^8.0.2",
     "@types/swagger-jsdoc": "^6.0.4",
     "@types/swagger-ui-express": "^4.1.8",
     "nodemon": "^3.1.14",

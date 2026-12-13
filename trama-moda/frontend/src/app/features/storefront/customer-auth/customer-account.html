@@ -1,0 +1,21 @@
+<main class="customer-auth-page">
+  <section class="customer-auth-card account-card" aria-labelledby="account-title">
+    <a class="brand" routerLink="/">TRAMAMODA</a>
+    <p class="eyebrow">Tu espacio personal</p>
+    <h1 id="account-title">Mi cuenta</h1>
+    @if (auth.profile(); as profile) {
+      <dl class="account-details">
+        <div><dt>Nombre</dt><dd>{{ profile.name }}</dd></div>
+        <div><dt>Correo</dt><dd>{{ profile.email }}</dd></div>
+        <div><dt>Verificación</dt><dd>{{ profile.verifiedAt ? 'Correo verificado' : 'Pendiente' }}</dd></div>
+      </dl>
+    }
+    @if (errorMessage()) {
+      <p class="notice error" role="alert">{{ errorMessage() }}</p>
+    }
+    <button class="primary-button" type="button" (click)="logout()" [disabled]="loading()">
+      {{ loading() ? 'Cerrando sesión…' : 'Cerrar sesión' }}
+    </button>
+    <a class="back-link" routerLink="/catalogo">Volver al catálogo</a>
+  </section>
+</main>

@@ -1,0 +1,41 @@
+<main class="customer-auth-page">
+  <section class="customer-auth-card" aria-labelledby="customer-login-title">
+    <a class="brand" routerLink="/">TRAMAMODA</a>
+    <p class="eyebrow">Qué gusto verte de nuevo</p>
+    <h1 id="customer-login-title">Inicia sesión</h1>
+    <p class="intro">Accede a tu cuenta de cliente.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label for="customer-email">Correo electrónico</label>
+      <input id="customer-email" type="email" autocomplete="email" formControlName="email" />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <small>Ingresa un correo válido.</small>
+      }
+
+      <label for="customer-password">Contraseña</label>
+      <input
+        id="customer-password"
+        type="password"
+        autocomplete="current-password"
+        formControlName="password"
+      />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <small>Ingresa tu contraseña.</small>
+      }
+
+      @if (statusMessage()) {
+        <p class="notice success" role="status">{{ statusMessage() }}</p>
+      }
+      @if (errorMessage()) {
+        <p class="notice error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <button class="primary-button" type="submit" [disabled]="loading()">
+        {{ loading() ? 'Iniciando sesión…' : 'Iniciar sesión' }}
+      </button>
+    </form>
+
+    <p class="switch-link">¿Aún no tienes cuenta? <a routerLink="/registro">Regístrate</a></p>
+    <p class="admin-link"><a routerLink="/login">Acceso administrativo</a></p>
+  </section>
+</main>

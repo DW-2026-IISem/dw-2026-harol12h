@@ -12,6 +12,7 @@ import { UserRoutes } from "../features/business/user/user.routes";
 import { AuthRoutes } from "../features/auth/auth.routes";
 import { AdminRoutes } from "../features/auth/admin.routes";
 import { ProductImageRoutes } from "../features/business/product/images/product-image.routes";
+import { CustomerAuthRoutes } from "../features/customer-auth/customer-auth.routes";
 
 export class Routes {
   public clientRoutes: ClientRoutes = new ClientRoutes();
@@ -28,4 +29,5 @@ export class Routes {
   public authRoutes: AuthRoutes = new AuthRoutes();
   public adminRoutes: AdminRoutes = new AdminRoutes();
   public productImageRoutes: ProductImageRoutes = new ProductImageRoutes();
+  public customerAuthRoutes: CustomerAuthRoutes = new CustomerAuthRoutes();
 }

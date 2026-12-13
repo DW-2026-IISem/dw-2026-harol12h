@@ -1,0 +1,50 @@
+<main class="customer-auth-page">
+  <section class="customer-auth-card" aria-labelledby="verify-title">
+    <a class="brand" routerLink="/">TRAMAMODA</a>
+    <p class="eyebrow">Un paso más</p>
+    <h1 id="verify-title">Verifica tu correo</h1>
+    <p class="intro">Escribe el código de seis dígitos si recibiste uno.</p>
+    <p class="notice success" role="status">{{ requestMessage }}</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label for="verify-email">Correo electrónico</label>
+      <input id="verify-email" type="email" autocomplete="email" formControlName="email" />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <small>Ingresa un correo válido.</small>
+      }
+
+      <label for="verify-code">Código de verificación</label>
+      <input
+        id="verify-code"
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="6"
+        formControlName="code"
+      />
+      @if (form.controls.code.touched && form.controls.code.invalid) {
+        <small>El código debe tener seis dígitos.</small>
+      }
+
+      @if (message()) {
+        <p class="notice success" role="status">{{ message() }}</p>
+      }
+      @if (errorMessage()) {
+        <p class="notice error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <button class="primary-button" type="submit" [disabled]="loading() || resending()">
+        {{ loading() ? 'Verificando…' : 'Verificar correo' }}
+      </button>
+      <button
+        class="secondary-button"
+        type="button"
+        (click)="resend()"
+        [disabled]="loading() || resending()"
+      >
+        {{ resending() ? 'Solicitando…' : 'Enviar otro código' }}
+      </button>
+    </form>
+    <p class="switch-link"><a routerLink="/registro">Volver al registro</a></p>
+  </section>
+</main>

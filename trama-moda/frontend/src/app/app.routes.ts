@@ -4,6 +4,7 @@ import { authGuard } from './core/guards/auth.guard';
 import { authOnlyGuard } from './core/guards/auth-only-guard';
 import { guestGuard } from './core/guards/guest-guard';
 import { permissionGuard } from './core/guards/permission-guard';
+import { customerAuthGuard } from './core/guards/customer-auth.guard';
 
 export const routes: Routes = [
   {
@@ -35,6 +36,35 @@ export const routes: Routes = [
         path: 'carrito',
         loadComponent: () =>
           import('./features/storefront/cart/cart').then((module) => module.Cart),
+      },
+      {
+        path: 'registro',
+        loadComponent: () =>
+          import('./features/storefront/customer-auth/customer-register').then(
+            (module) => module.CustomerRegister,
+          ),
+      },
+      {
+        path: 'verificar-correo',
+        loadComponent: () =>
+          import('./features/storefront/customer-auth/customer-verify').then(
+            (module) => module.CustomerVerify,
+          ),
+      },
+      {
+        path: 'iniciar-sesion',
+        loadComponent: () =>
+          import('./features/storefront/customer-auth/customer-login').then(
+            (module) => module.CustomerLogin,
+          ),
+      },
+      {
+        path: 'mi-cuenta',
+        canActivate: [customerAuthGuard],
+        loadComponent: () =>
+          import('./features/storefront/customer-auth/customer-account').then(
+            (module) => module.CustomerAccountPage,
+          ),
       },
       {
         path: 'terminos',

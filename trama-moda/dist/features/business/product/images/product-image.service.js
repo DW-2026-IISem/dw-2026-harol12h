@@ -15,18 +15,28 @@ class ProductImageService {
         return this.cloudinary.getConfigStatus().configured;
     }
     async listPublic(productId) {
-        const product = await product_model_1.Product.findOne({ where: { id: productId, status: "active" } });
+        const product = await product_model_1.Product.findOne({
+            where: { id: productId, status: "active" },
+        });
         if (!product)
             return [];
         return product_image_model_1.ProductImage.findAll({
             where: { product_id: productId },
-            order: [["is_primary", "DESC"], ["sort_order", "ASC"], ["id", "ASC"]],
+            order: [
+                ["is_primary", "DESC"],
+                ["sort_order", "ASC"],
+                ["id", "ASC"],
+            ],
         });
     }
     async listAdmin(productId) {
         return product_image_model_1.ProductImage.findAll({
             where: { product_id: productId },
-            order: [["is_primary", "DESC"], ["sort_order", "ASC"], ["id", "ASC"]],
+            order: [
+                ["is_primary", "DESC"],
+                ["sort_order", "ASC"],
+                ["id", "ASC"],
+            ],
         });
     }
     async assertProduct(productId) {
@@ -40,13 +50,22 @@ class ProductImageService {
     }
     async create(productId, buffer, altText) {
         await this.assertProduct(productId);
-        const count = await product_image_model_1.ProductImage.count({ where: { product_id: productId } });
+        const count = await product_image_model_1.ProductImage.count({
+            where: { product_id: productId },
+        });
         if (count >= product_image_validation_1.MAX_PRODUCT_IMAGES)
             throw new Error("IMAGE_LIMIT_REACHED");
         const uploaded = await this.cloudinary.uploadBuffer(buffer);
         if (!uploaded.secure_url?.startsWith("https://") || !uploaded.public_id) {
-            await this.cloudinary.destroy(uploaded.public_id).catch(() => undefined);
-            throw new Error("Cloudinary devolvió una referencia inválida.");
+            if (uploaded.public_id) {
+                await this.cloudinary.destroy(uploaded.public_id).catch(() => {
+                    console.error("[product-image] Cloudinary compensation failed", {
+                        phase: "cloudinary-compensation",
+                        errorName: "CleanupError",
+                    });
+                });
+            }
+            throw new Error("CLOUDINARY_UNAVAILABLE");
         }
         try {
             const isPrimary = count === 0;
@@ -60,7 +79,20 @@ class ProductImageService {
             });
         }
         catch (error) {
-            await this.cloudinary.destroy(uploaded.public_id).catch(() => undefined);
+            console.error("[product-image] database persistence failed", {
+                phase: "mysql-persist",
+                errorName: error instanceof Error ? error.name : "UnknownError",
+            });
+            await this.cloudinary
+                .destroy(uploaded.public_id)
+                .catch((cleanupError) => {
+                console.error("[product-image] Cloudinary compensation failed", {
+                    phase: "cloudinary-compensation",
+                    errorName: cleanupError instanceof Error
+                        ? cleanupError.name
+                        : "UnknownError",
+                });
+            });
             throw error;
         }
     }
@@ -73,7 +105,10 @@ class ProductImageService {
             });
             if (!image)
                 throw new Error("IMAGE_NOT_FOUND");
-            await product_image_model_1.ProductImage.update({ is_primary: false }, { where: { product_id: productId, id: { [sequelize_1.Op.ne]: imageId } }, transaction });
+            await product_image_model_1.ProductImage.update({ is_primary: false }, {
+                where: { product_id: productId, id: { [sequelize_1.Op.ne]: imageId } },
+                transaction,
+            });
             await image.update({ is_primary: true }, { transaction });
             return this.listAdmin(productId);
         });
@@ -100,14 +135,18 @@ class ProductImageService {
         });
     }
     async updateAltText(productId, imageId, altText) {
-        const image = await product_image_model_1.ProductImage.findOne({ where: { id: imageId, product_id: productId } });
+        const image = await product_image_model_1.ProductImage.findOne({
+            where: { id: imageId, product_id: productId },
+        });
         if (!image)
             throw new Error("IMAGE_NOT_FOUND");
         await image.update({ alt_text: altText });
         return image;
     }
     async remove(productId, imageId) {
-        const image = await product_image_model_1.ProductImage.findOne({ where: { id: imageId, product_id: productId } });
+        const image = await product_image_model_1.ProductImage.findOne({
+            where: { id: imageId, product_id: productId },
+        });
         if (!image)
             throw new Error("IMAGE_NOT_FOUND");
         await db_1.sequelize.transaction(async (transaction) => {
@@ -115,7 +154,10 @@ class ProductImageService {
             if (image.is_primary) {
                 const replacement = await product_image_model_1.ProductImage.findOne({
                     where: { product_id: productId },
-                    order: [["sort_order", "ASC"], ["id", "ASC"]],
+                    order: [
+                        ["sort_order", "ASC"],
+                        ["id", "ASC"],
+                    ],
                     transaction,
                     lock: transaction.LOCK.UPDATE,
                 });

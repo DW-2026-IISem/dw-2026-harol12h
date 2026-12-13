@@ -27,6 +27,16 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const sessionApi = inject(SessionApi);
   const router = inject(Router);
 
+  const isCustomerAuthEndpoint = /\/api\/cuenta-cliente(?:\/|[?#]|$)/i.test(req.url);
+  if (isCustomerAuthEndpoint) {
+    return next(
+      req.clone({
+        withCredentials: true,
+        headers: req.headers.delete('Authorization'),
+      }),
+    );
+  }
+
   const isPublicStorefrontEndpoint =
     req.method.toUpperCase() === 'GET' &&
     (

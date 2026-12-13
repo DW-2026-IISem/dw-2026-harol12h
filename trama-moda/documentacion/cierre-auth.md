@@ -60,3 +60,27 @@ Al iniciar el servidor, el catalogo sincroniza las rutas y permisos de los roles
 6. Revisa el contrato OpenAPI en `/api-docs`.
 
 `npm run seed` recrea las tablas del esquema de ejemplo y no se debe ejecutar contra una base de datos con datos que se quieran conservar.
+
+## Correo OTP de clientes en desarrollo
+
+Con `NODE_ENV=development`, el proveedor por defecto es Mailpit; configura explícitamente estas variables en el entorno local:
+
+```env
+CUSTOMER_EMAIL_PROVIDER=mailpit
+MAILPIT_HOST=127.0.0.1
+MAILPIT_PORT=1025
+MAILPIT_SECURE=false
+MAILPIT_FROM_EMAIL="TramaModa <no-reply@tramamoda.local>"
+```
+
+Mailpit escucha SMTP en `1025` y ofrece su bandeja web en `8025`. Por seguridad, `MAILPIT_HOST` solo acepta `127.0.0.1`, `localhost` o `::1`. Si tienes Docker instalado, inícialo con:
+
+```bash
+docker run --rm --name tramamoda-mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit
+```
+
+Después, inicia el backend con `npm run dev`, abre la tienda en `http://localhost:4200`, registra una cuenta de prueba y consulta el OTP en `http://localhost:8025`. El backend entrega el mismo correo HTML y texto a Mailpit; no envía esos mensajes a destinatarios reales. Si Mailpit no está disponible, el envío falla y no se usa Resend como alternativa.
+
+En producción, configura `CUSTOMER_EMAIL_PROVIDER=resend`, `RESEND_API_KEY` y `RESEND_FROM_EMAIL`. Si `NODE_ENV=production` y se selecciona Mailpit, el servidor no arranca. Cuando `CUSTOMER_EMAIL_PROVIDER` se omite, `NODE_ENV=development` selecciona Mailpit y `NODE_ENV=production` selecciona Resend; en otros entornos se exige seleccionar uno explícitamente. Un valor desconocido o una configuración incompleta produce un error explícito.
+
+Si se vuelve a enviar el formulario de registro mientras la misma cuenta sigue pendiente, se actualiza su hash de contraseña con el último valor enviado y se invalida el OTP anterior. Una cuenta activa no puede cambiar su contraseña mediante el registro.

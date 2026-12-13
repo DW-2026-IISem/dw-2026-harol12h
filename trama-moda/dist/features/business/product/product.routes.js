@@ -71,6 +71,9 @@ class ProductRoutes {
         this.productController = new product_controller_1.ProductController();
     }
     routes(app) {
+        app
+            .route("/api/storefront/mas-vendidos")
+            .get(this.productController.getBestSellers.bind(this.productController));
         /**
          * @openapi
          * /api/productos:

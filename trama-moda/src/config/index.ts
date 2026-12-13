@@ -20,7 +20,23 @@ export class App {
   }
 
   private middlewares(): void {
-    this.app.use(cors());
+    const allowedOrigins = (process.env.FRONTEND_ORIGIN ?? "http://localhost:4200")
+      .split(",")
+      .map((origin) => origin.trim());
+    if (
+      process.env.NODE_ENV === "production" &&
+      allowedOrigins.some((origin) => !origin.startsWith("https://"))
+    ) {
+      throw new Error("FRONTEND_ORIGIN must use HTTPS in production.");
+    }
+    this.app.use(
+      cors({
+        origin: (origin, callback) => {
+          callback(null, !origin || allowedOrigins.includes(origin));
+        },
+        credentials: true,
+      }),
+    );
     this.app.use(express.json());
     this.app.use(express.urlencoded({ extended: false }));
   }
@@ -33,6 +49,7 @@ export class App {
     this.app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
     this.routePrv.authRoutes.routes(this.app);
+    this.routePrv.customerAuthRoutes.routes(this.app);
     this.routePrv.adminRoutes.routes(this.app);
     this.routePrv.clientRoutes.routes(this.app);
     this.routePrv.productRoutes.routes(this.app);

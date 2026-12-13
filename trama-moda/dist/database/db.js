@@ -36,7 +36,7 @@ const testConnection = async () => {
         return true;
     }
     catch (error) {
-        console.error(`❌ Error de conexión:`, error);
+        console.error("[database] connection failed", safeErrorDetails(error));
         return false;
     }
 };
@@ -64,6 +64,10 @@ const syncDatabase = async () => {
         require("../features/auth/role-users/role-user.model");
         require("../features/auth/resource-roles/resource-role.model");
         require("../features/auth/refresh-tokens/refresh-token.model");
+        require("../features/customer-auth/customer-account.model");
+        require("../features/customer-auth/customer-otp.model");
+        require("../features/customer-auth/customer-session.model");
+        require("../features/customer-auth/customer-auth-rate-limit.model");
         require("../features/auth/rbac.associations");
         const { setupAssociations } = require("./associations");
         setupAssociations();
@@ -75,9 +79,23 @@ const syncDatabase = async () => {
         console.log("✅ Modelos y tablas (Business + Auth RBAC) sincronizados sin alterar tablas existentes");
     }
     catch (error) {
-        console.error("❌ Error al sincronizar las tablas:", error);
+        console.error("[database] synchronization failed", safeErrorDetails(error));
         throw error;
     }
 };
 exports.syncDatabase = syncDatabase;
+function safeErrorDetails(error) {
+    const details = typeof error === "object" && error !== null
+        ? error
+        : {};
+    const code = typeof details.code === "string"
+        ? details.code
+        : typeof details.original?.code === "string"
+            ? details.original.code
+            : undefined;
+    return {
+        errorType: error instanceof Error ? error.name : "UnknownError",
+        ...(code && /^[A-Za-z0-9_-]{1,48}$/.test(code) ? { errorCode: code } : {}),
+    };
+}
 //# sourceMappingURL=db.js.map

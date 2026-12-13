@@ -22,7 +22,19 @@ class App {
         this.app.set("port", this.port || process.env.PORT || 4000);
     }
     middlewares() {
-        this.app.use((0, cors_1.default)());
+        const allowedOrigins = (process.env.FRONTEND_ORIGIN ?? "http://localhost:4200")
+            .split(",")
+            .map((origin) => origin.trim());
+        if (process.env.NODE_ENV === "production" &&
+            allowedOrigins.some((origin) => !origin.startsWith("https://"))) {
+            throw new Error("FRONTEND_ORIGIN must use HTTPS in production.");
+        }
+        this.app.use((0, cors_1.default)({
+            origin: (origin, callback) => {
+                callback(null, !origin || allowedOrigins.includes(origin));
+            },
+            credentials: true,
+        }));
         this.app.use(express_1.default.json());
         this.app.use(express_1.default.urlencoded({ extended: false }));
     }
@@ -32,6 +44,7 @@ class App {
         });
         this.app.use("/api-docs", swagger_ui_express_1.default.serve, swagger_ui_express_1.default.setup(swagger_1.swaggerSpec));
         this.routePrv.authRoutes.routes(this.app);
+        this.routePrv.customerAuthRoutes.routes(this.app);
         this.routePrv.adminRoutes.routes(this.app);
         this.routePrv.clientRoutes.routes(this.app);
         this.routePrv.productRoutes.routes(this.app);
